@@ -75,23 +75,16 @@ export default function Hero({ nombre, onScrollToFirst }) {
       </motion.div>
 
       {/* Indicador inferior */}
-      <motion.button
+      <button
         type="button"
         onClick={onScrollToFirst}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.4, duration: 0.6 }}
-        className="relative z-10 group flex flex-col items-center gap-3 text-sm sm:text-base font-medium tracking-[0.16em] uppercase text-[#A1A1AA] hover:text-[#F3D06B] transition-colors cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF37] px-4 py-2"
+        className="relative z-10 group flex flex-col items-center gap-3 text-sm sm:text-base font-medium tracking-[0.16em] uppercase text-[#A1A1AA] hover:text-[#F3D06B] transition-colors cursor-pointer focus:outline-none px-4 py-2"
       >
         <span>Deslizá hacia abajo para votar</span>
-        <motion.span
-          animate={{ y: [0, 6, 0] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-          className="text-[#D4AF37]"
-        >
-          <ArrowDown className="w-5 h-5" strokeWidth={1.75} />
-        </motion.span>
-      </motion.button>
+        <span className="text-[#D4AF37] animate-bounce">
+          <ArrowDown className="w-10 h-10 sm:w-12 sm:h-12" strokeWidth={2} />
+        </span>
+      </button>
     </section>
   )
 }

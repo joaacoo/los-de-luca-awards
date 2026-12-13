@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react'
-import { Loader2, Users, Vote, CheckCircle2 } from 'lucide-react'
+import { Loader2, Users, Vote, CheckCircle2, User } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
 export default function AdminStats() {
@@ -7,12 +7,13 @@ export default function AdminStats() {
   const [ternas, setTernas] = useState([])
   const [votos, setVotos] = useState([])
   const [familiares, setFamiliares] = useState([])
+  const [selectedFamiliarId, setSelectedFamiliarId] = useState('all')
 
   const fetchAll = useCallback(async () => {
     const [ternasRes, votosRes, famRes] = await Promise.all([
       supabase
         .from('ternas')
-        .select('id, titulo, orden, nominados(id, nombre, orden)')
+        .select('id, titulo, orden, nominados(id, nombre, foto_url, orden)')
         .order('orden', { ascending: true }),
       supabase.from('votos').select('id, terna_id, nominado_id, familiar_id'),
       supabase
@@ -65,10 +66,84 @@ export default function AdminStats() {
   }
 
   const votaron = familiares.filter((f) => f.ya_voto)
+  const selectedFamiliar = votaron.find((f) => f.id === selectedFamiliarId)
 
   return (
     <div className="space-y-8">
-      {/* Métricas generales */}
+      {/* Filtro por familiar */}
+      <div className="bg-[#141417] border border-white/10 p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <label
+          htmlFor="stats-filter"
+          className="text-xs uppercase tracking-wider text-[#A1A1AA]"
+        >
+          Vista de resultados
+        </label>
+        <select
+          id="stats-filter"
+          value={selectedFamiliarId}
+          onChange={(e) => setSelectedFamiliarId(e.target.value)}
+          className="bg-[#09090B] border border-white/15 px-3.5 py-2 text-sm text-[#F5F5F0] focus:outline-none focus:border-[#D4AF37]"
+        >
+          <option value="all">Resumen General</option>
+          {votaron.map((f) => (
+            <option key={f.id} value={f.id}>
+              Boleta de {f.nombre}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {selectedFamiliar ? (
+        <div className="bg-[#141417] border border-white/10 divide-y divide-white/[0.06]">
+          <div className="px-6 py-4 border-b border-white/10">
+            <h3 className="font-serif text-xl font-semibold text-[#F3D06B]">
+              Boleta de {selectedFamiliar.nombre}
+            </h3>
+          </div>
+          {ternas.map((terna) => {
+            const voto = votos.find(
+              (v) =>
+                v.familiar_id === selectedFamiliar.id &&
+                v.terna_id === terna.id
+            )
+            const nominado = (terna.nominados || []).find(
+              (n) => n.id === voto?.nominado_id
+            )
+            return (
+              <div
+                key={terna.id}
+                className="px-6 py-4 flex items-center justify-between gap-4"
+              >
+                <div className="min-w-0">
+                  <p className="text-xs uppercase tracking-wider text-[#A1A1AA] mb-1">
+                    {terna.titulo}
+                  </p>
+                  <p className="text-base font-medium text-[#F5F5F0] truncate">
+                    {nominado ? nominado.nombre : 'Sin voto registrado'}
+                  </p>
+                </div>
+                {nominado && (
+                  <div className="w-11 h-14 shrink-0 bg-[#09090B] border border-white/10 overflow-hidden">
+                    {nominado.foto_url ? (
+                      <img
+                        src={nominado.foto_url}
+                        alt={nominado.nombre}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-[#A1A1AA]/40">
+                        <User className="w-4 h-4" />
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      ) : (
+        <>
+          {/* Métricas generales */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="bg-[#141417] border border-white/10 p-5 flex items-center gap-4">
           <div className="w-11 h-11 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/40 flex items-center justify-center text-[#D4AF37]">
@@ -175,6 +250,8 @@ export default function AdminStats() {
           </div>
         )}
       </div>
+        </>
+      )}
     </div>
   )
 }

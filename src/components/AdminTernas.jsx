@@ -24,6 +24,15 @@ export default function AdminTernas() {
 
   const [nomForms, setNomForms] = useState({})
   const [uploadingTernaId, setUploadingTernaId] = useState(null)
+  const [fileError, setFileError] = useState('')
+
+  const isVideoUrl = (url) => {
+    if (!url) return false
+    const clean = url.split('?')[0].toLowerCase()
+    return ['.mp4', '.mov', '.webm', '.mkv', '.ogg'].some((ext) =>
+      clean.endsWith(ext)
+    )
+  }
 
   const fetchTernas = async () => {
     const { data, error } = await supabase
@@ -282,11 +291,21 @@ export default function AdminTernas() {
                       >
                         <div className="aspect-[4/5] w-full overflow-hidden bg-[#141417]">
                           {nom.foto_url ? (
-                            <img
-                              src={nom.foto_url}
-                              alt={nom.nombre}
-                              className="w-full h-full object-cover"
-                            />
+                            isVideoUrl(nom.foto_url) ? (
+                              <video
+                                src={nom.foto_url}
+                                controls
+                                playsInline
+                                preload="metadata"
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <img
+                                src={nom.foto_url}
+                                alt={nom.nombre}
+                                className="w-full h-full object-cover"
+                              />
+                            )
                           ) : (
                             <div className="w-full h-full flex items-center justify-center text-[#A1A1AA]/30">
                               <User className="w-8 h-8" />
@@ -314,54 +333,85 @@ export default function AdminTernas() {
                 {/* Agregar nominado */}
                 <form
                   onSubmit={(e) => handleAddNominado(e, terna.id)}
-                  className="pt-3 border-t border-white/[0.06] flex flex-col sm:flex-row gap-3"
+                  className="pt-3 border-t border-white/[0.06] space-y-3"
                 >
-                  <input
-                    type="text"
-                    value={form.nombre || ''}
-                    onChange={(e) =>
-                      setNomForms((prev) => ({
-                        ...prev,
-                        [terna.id]: { ...form, nombre: e.target.value },
-                      }))
-                    }
-                    placeholder="Nombre del nominado"
-                    className="flex-1 bg-[#09090B] border border-white/15 px-3 py-2 text-sm text-[#F5F5F0] placeholder:text-[#A1A1AA]/50 focus:outline-none focus:border-[#D4AF37]"
-                  />
-
-                  <label className="px-3.5 py-2 bg-[#09090B] border border-white/15 hover:border-[#D4AF37]/60 text-xs text-[#A1A1AA] hover:text-[#F5F5F0] flex items-center justify-center gap-2 cursor-pointer transition-colors">
-                    <Upload className="w-3.5 h-3.5 text-[#D4AF37]" />
-                    <span className="truncate max-w-[140px]">
-                      {form.file ? form.file.name : 'Subir foto'}
-                    </span>
+                  {fileError && (
+                    <p className="text-xs text-red-400">{fileError}</p>
+                  )}
+                  <div className="flex flex-col sm:flex-row gap-3">
                     <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
+                      type="text"
+                      value={form.nombre || ''}
                       onChange={(e) =>
                         setNomForms((prev) => ({
                           ...prev,
-                          [terna.id]: {
-                            ...form,
-                            file: e.target.files?.[0] || null,
-                          },
+                          [terna.id]: { ...form, nombre: e.target.value },
                         }))
                       }
+                      placeholder="Nombre del nominado"
+                      className="flex-1 bg-[#09090B] border border-white/15 px-3 py-2 text-sm text-[#F5F5F0] placeholder:text-[#A1A1AA]/50 focus:outline-none focus:border-[#D4AF37]"
                     />
-                  </label>
 
-                  <button
-                    type="submit"
-                    disabled={isUploading || !form.nombre?.trim()}
-                    className="px-4 py-2 bg-white/10 hover:bg-[#D4AF37] hover:text-[#09090B] text-[#F5F5F0] text-xs font-semibold uppercase tracking-wider transition-colors disabled:opacity-40 inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    {isUploading ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Plus className="w-3.5 h-3.5" />
-                    )}
-                    <span>Agregar</span>
-                  </button>
+                    <label className="px-3.5 py-2 bg-[#09090B] border border-white/15 hover:border-[#D4AF37]/60 text-xs text-[#A1A1AA] hover:text-[#F5F5F0] flex items-center justify-center gap-2 cursor-pointer transition-colors">
+                      <Upload className="w-3.5 h-3.5 text-[#D4AF37]" />
+                      <span className="truncate max-w-[140px]">
+                        {form.file ? form.file.name : 'Subir foto o video'}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*,video/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const selected = e.target.files?.[0] || null
+                          setFileError('')
+                          if (selected && selected.size > 50 * 1024 * 1024) {
+                            setFileError('El archivo no puede superar los 50 MB.')
+                            e.target.value = ''
+                            return
+                          }
+                          setNomForms((prev) => ({
+                            ...prev,
+                            [terna.id]: {
+                              ...form,
+                              file: selected,
+                            },
+                          }))
+                        }}
+                      />
+                    </label>
+
+                    <button
+                      type="submit"
+                      disabled={isUploading || !form.nombre?.trim()}
+                      className="px-4 py-2 bg-white/10 hover:bg-[#D4AF37] hover:text-[#09090B] text-[#F5F5F0] text-xs font-semibold uppercase tracking-wider transition-colors disabled:opacity-40 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      {isUploading ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Plus className="w-3.5 h-3.5" />
+                      )}
+                      <span>Agregar</span>
+                    </button>
+                  </div>
+
+                  {form.file && (
+                    <div className="w-24 aspect-[4/5] bg-[#09090B] border border-white/10 overflow-hidden">
+                      {form.file.type.startsWith('video/') ? (
+                        <video
+                          src={URL.createObjectURL(form.file)}
+                          controls
+                          playsInline
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <img
+                          src={URL.createObjectURL(form.file)}
+                          alt="Vista previa"
+                          className="w-full h-full object-cover"
+                        />
+                      )}
+                    </div>
+                  )}
                 </form>
               </div>
             )

@@ -13,6 +13,14 @@ export default function TernaCard({
   const [activeIndex, setActiveIndex] = useState(0)
   const nominados = terna.nominados || []
 
+  const isVideoUrl = (url) => {
+    if (!url) return false
+    const clean = url.split('?')[0].toLowerCase()
+    return ['.mp4', '.mov', '.webm', '.mkv', '.ogg'].some((ext) =>
+      clean.endsWith(ext)
+    )
+  }
+
   const handleScroll = () => {
     const el = carouselRef.current
     if (!el || nominados.length === 0) return
@@ -68,12 +76,23 @@ export default function TernaCard({
                     >
                       <div className="relative aspect-[4/5] w-full bg-[#09090B] overflow-hidden">
                         {nom.foto_url ? (
-                          <img
-                            src={nom.foto_url}
-                            alt={nom.nombre}
-                            loading="lazy"
-                            className="w-full h-full object-cover"
-                          />
+                          isVideoUrl(nom.foto_url) ? (
+                            <video
+                              src={nom.foto_url}
+                              controls
+                              playsInline
+                              preload="metadata"
+                              onClick={(e) => e.stopPropagation()}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <img
+                              src={nom.foto_url}
+                              alt={nom.nombre}
+                              loading="lazy"
+                              className="w-full h-full object-cover"
+                            />
+                          )
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-[#A1A1AA]/40">
                             <User className="w-12 h-12" strokeWidth={1} />
@@ -166,12 +185,23 @@ export default function TernaCard({
                 >
                   <div className="relative aspect-[4/5] w-full bg-[#09090B] overflow-hidden">
                     {nom.foto_url ? (
-                      <img
-                        src={nom.foto_url}
-                        alt={nom.nombre}
-                        loading="lazy"
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                      />
+                      isVideoUrl(nom.foto_url) ? (
+                        <video
+                          src={nom.foto_url}
+                          controls
+                          playsInline
+                          preload="metadata"
+                          onClick={(e) => e.stopPropagation()}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <img
+                          src={nom.foto_url}
+                          alt={nom.nombre}
+                          loading="lazy"
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                        />
+                      )
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-[#A1A1AA]/40">
                         <User className="w-12 h-12" strokeWidth={1} />
