@@ -181,7 +181,7 @@ export default function AdminTernas() {
           value={newTitulo}
           onChange={(e) => setNewTitulo(e.target.value)}
           placeholder="Título de la nueva terna (ej: Mejor Anécdota del Año)"
-          className="flex-1 bg-[#121215] border border-white/15 px-3.5 py-2.5 text-sm text-[#F5F5F0] placeholder:text-[#A1A1AA]/50 focus:outline-none focus:border-[#D4AF37]"
+          className="flex-1 bg-[#121215] border border-white/15 px-3.5 py-2.5 text-base sm:text-sm text-[#F5F5F0] placeholder:text-[#A1A1AA]/50 focus:outline-none focus:border-[#D4AF37]"
         />
         <button
           type="submit"
@@ -221,7 +221,7 @@ export default function AdminTernas() {
                         type="text"
                         value={editTitulo}
                         onChange={(e) => setEditTitulo(e.target.value)}
-                        className="flex-1 bg-[#121215] border border-[#D4AF37] px-3 py-1.5 text-sm text-[#F5F5F0] focus:outline-none"
+                        className="flex-1 bg-[#121215] border border-[#D4AF37] px-3 py-1.5 text-base sm:text-sm text-[#F5F5F0] focus:outline-none"
                       />
                       <button
                         type="button"
@@ -356,7 +356,7 @@ export default function AdminTernas() {
                         }))
                       }
                       placeholder="Nombre del nominado"
-                      className="flex-1 bg-[#121215] border border-white/15 px-3 py-2 text-sm text-[#F5F5F0] placeholder:text-[#A1A1AA]/50 focus:outline-none focus:border-[#D4AF37]"
+                      className="flex-1 bg-[#121215] border border-white/15 px-3 py-2 text-base sm:text-sm text-[#F5F5F0] placeholder:text-[#A1A1AA]/50 focus:outline-none focus:border-[#D4AF37]"
                     />
 
                     <label className="px-3.5 py-2 bg-[#121215] border border-white/15 hover:border-[#D4AF37]/60 text-xs text-[#A1A1AA] hover:text-[#F5F5F0] flex items-center justify-center gap-2 cursor-pointer transition-colors">

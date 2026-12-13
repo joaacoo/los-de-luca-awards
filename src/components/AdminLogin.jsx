@@ -64,7 +64,7 @@ export default function AdminLogin() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@ejemplo.com"
-              className="w-full bg-[#121215] border border-white/15 px-3.5 py-2.5 text-sm text-[#F5F5F0] placeholder:text-[#A1A1AA]/40 focus:outline-none focus:border-[#D4AF37]"
+              className="w-full bg-[#121215] border border-white/15 px-3.5 py-2.5 text-base sm:text-sm text-[#F5F5F0] placeholder:text-[#A1A1AA]/40 focus:outline-none focus:border-[#D4AF37]"
             />
           </div>
 
@@ -82,7 +82,7 @@ export default function AdminLogin() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full bg-[#121215] border border-white/15 px-3.5 py-2.5 text-sm text-[#F5F5F0] placeholder:text-[#A1A1AA]/40 focus:outline-none focus:border-[#D4AF37]"
+              className="w-full bg-[#121215] border border-white/15 px-3.5 py-2.5 text-base sm:text-sm text-[#F5F5F0] placeholder:text-[#A1A1AA]/40 focus:outline-none focus:border-[#D4AF37]"
             />
           </div>
 

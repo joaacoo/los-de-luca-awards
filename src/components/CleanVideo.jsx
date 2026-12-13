@@ -1,7 +1,12 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Play, X } from 'lucide-react'
+
+function withFirstFrame(url) {
+  if (!url || url.includes('#') || url.startsWith('blob:')) return url
+  return `${url}#t=0.001`
+}
 
 function formatTime(seconds) {
   if (!Number.isFinite(seconds) || seconds < 0) return '0:00'
@@ -26,6 +31,18 @@ export default function CleanVideo({
   const [isVertical, setIsVertical] = useState(false)
   const [progress, setProgress] = useState(0)
   const [scrubTime, setScrubTime] = useState(0)
+
+  useEffect(() => {
+    if (!isOpen) return
+    const prevOverflow = document.body.style.overflow
+    const prevTouchAction = document.body.style.touchAction
+    document.body.style.overflow = 'hidden'
+    document.body.style.touchAction = 'none'
+    return () => {
+      document.body.style.overflow = prevOverflow
+      document.body.style.touchAction = prevTouchAction
+    }
+  }, [isOpen])
 
   const handleOpen = (e) => {
     if (stopPropagation) e.stopPropagation()
@@ -116,7 +133,7 @@ export default function CleanVideo({
     <>
       <div className="relative w-full h-full select-none">
         <video
-          src={src}
+          src={withFirstFrame(src)}
           playsInline
           preload="metadata"
           muted
@@ -144,6 +161,10 @@ export default function CleanVideo({
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.22 }}
                 onClick={handleClose}
+                onTouchStart={(e) => e.stopPropagation()}
+                onTouchMove={(e) => e.stopPropagation()}
+                onTouchEnd={(e) => e.stopPropagation()}
+                onWheel={(e) => e.stopPropagation()}
                 className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4"
               >
                 <button
