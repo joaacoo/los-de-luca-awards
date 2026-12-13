@@ -19,6 +19,7 @@ export default function CleanVideo({
   src,
   className = 'w-full h-full object-cover',
   stopPropagation = false,
+  compact = false,
 }) {
   const modalVideoRef = useRef(null)
   const previewVideoRef = useRef(null)
@@ -150,9 +151,15 @@ export default function CleanVideo({
             type="button"
             onClick={handleOpen}
             aria-label="Reproducir video"
-            className="pointer-events-auto w-11 h-11 rounded-full bg-[#121215]/75 border border-white/25 text-[#F5F5F0] hover:border-[#D4AF37] hover:text-[#F3D06B] flex items-center justify-center cursor-pointer transition-colors"
+            className={`pointer-events-auto rounded-full bg-[#121215]/75 border border-white/25 text-[#F5F5F0] hover:border-[#D4AF37] hover:text-[#F3D06B] flex items-center justify-center cursor-pointer transition-colors ${
+              compact ? 'w-7 h-7' : 'w-11 h-11'
+            }`}
           >
-            <Play className="w-5 h-5 fill-current ml-0.5" />
+            <Play
+              className={`fill-current ml-0.5 ${
+                compact ? 'w-3.5 h-3.5' : 'w-5 h-5'
+              }`}
+            />
           </button>
         </div>
       </div>

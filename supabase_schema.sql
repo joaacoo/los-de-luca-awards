@@ -7,6 +7,13 @@ create extension if not exists pgcrypto with schema extensions;
 
 -- 1. TABLAS
 -- ----------------------------------------------------------------------------
+create table if not exists public.participantes (
+  id uuid primary key default gen_random_uuid(),
+  nombre text not null,
+  foto_url text,
+  created_at timestamptz not null default now()
+);
+
 create table if not exists public.familiares (
   id uuid primary key default gen_random_uuid(),
   nombre text not null,
@@ -49,7 +56,30 @@ create index if not exists idx_votos_familiar_id on public.votos(familiar_id);
 
 -- 2. ROW LEVEL SECURITY (RLS)
 -- ----------------------------------------------------------------------------
+alter table public.participantes enable row level security;
 alter table public.familiares enable row level security;
+
+-- PARTICIPANTES: Solo administradores autenticados.
+create policy "Admin puede ver participantes"
+  on public.participantes for select
+  to authenticated
+  using (true);
+
+create policy "Admin puede crear participantes"
+  on public.participantes for insert
+  to authenticated
+  with check (true);
+
+create policy "Admin puede actualizar participantes"
+  on public.participantes for update
+  to authenticated
+  using (true)
+  with check (true);
+
+create policy "Admin puede eliminar participantes"
+  on public.participantes for delete
+  to authenticated
+  using (true);
 alter table public.ternas enable row level security;
 alter table public.nominados enable row level security;
 alter table public.votos enable row level security;

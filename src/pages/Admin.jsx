@@ -1,22 +1,24 @@
 import { useEffect, useState, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Award, Users, BarChart3, LogOut, Loader2 } from 'lucide-react'
+import { Award, Users, BarChart3, LogOut, Loader2, UserCheck } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import AdminLogin from '../components/AdminLogin'
+import AdminParticipantes from '../components/AdminParticipantes'
 import AdminTernas from '../components/AdminTernas'
 import AdminFamiliares from '../components/AdminFamiliares'
 import AdminStats from '../components/AdminStats'
 
 const TABS = [
+  { id: 'participantes', label: 'Participantes', icon: UserCheck },
   { id: 'ternas', label: 'Ternas y Nominados', icon: Award },
-  { id: 'familiares', label: 'Familiares e Invitaciones', icon: Users },
   { id: 'resultados', label: 'Resultados en Tiempo Real', icon: BarChart3 },
+  { id: 'familiares', label: 'Familiares e Invitaciones', icon: Users },
 ]
 
 export default function Admin() {
   const [session, setSession] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [activeTab, setActiveTab] = useState('ternas')
+  const [activeTab, setActiveTab] = useState('participantes')
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(false)
@@ -180,9 +182,12 @@ export default function Admin() {
       </AnimatePresence>
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
-        {activeTab === 'ternas' && <AdminTernas />}
-        {activeTab === 'familiares' && <AdminFamiliares />}
+        {activeTab === 'participantes' && <AdminParticipantes />}
+        <div className={activeTab === 'ternas' ? 'block' : 'hidden'}>
+          <AdminTernas />
+        </div>
         {activeTab === 'resultados' && <AdminStats />}
+        {activeTab === 'familiares' && <AdminFamiliares />}
       </main>
     </div>
   )

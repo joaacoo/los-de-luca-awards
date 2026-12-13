@@ -5,6 +5,7 @@ import CleanVideo from './CleanVideo'
 
 export default function TernaCard({
   terna,
+  ternaNumber,
   selectedNominadoId,
   onSelect,
   onNext,
@@ -50,8 +51,13 @@ export default function TernaCard({
   return (
     <section
       id={`terna-${terna.id}`}
-      className="min-h-[100dvh] snap-start snap-always flex flex-col justify-between pt-16 pb-5 px-4 sm:px-6 max-w-6xl mx-auto border-t border-white/[0.06]"
+      className="relative min-h-[100dvh] snap-start snap-always flex flex-col justify-between pt-16 pb-5 px-4 sm:px-6 max-w-6xl mx-auto border-t border-white/[0.06]"
     >
+      {typeof ternaNumber === 'number' && (
+        <span className="absolute top-16 left-4 sm:left-6 text-sm sm:text-base font-semibold tracking-[0.18em] text-[#F3D06B]/85 tabular-nums select-none">
+          {String(ternaNumber).padStart(2, '0')}
+        </span>
+      )}
       <div className="my-auto">
         {/* Título de la terna (sin texto descriptivo) */}
       <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-semibold text-center text-[#F5F5F0] tracking-wide mb-10 sm:mb-14 px-2">

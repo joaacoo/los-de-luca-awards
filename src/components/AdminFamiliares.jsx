@@ -8,6 +8,7 @@ import {
   Loader2,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import ConfirmModal from './ConfirmModal'
 
 export default function AdminFamiliares() {
   const [familiares, setFamiliares] = useState([])
@@ -15,6 +16,7 @@ export default function AdminFamiliares() {
   const [nombre, setNombre] = useState('')
   const [creating, setCreating] = useState(false)
   const [copiedId, setCopiedId] = useState(null)
+  const [confirmDelete, setConfirmDelete] = useState(null)
 
   const fetchFamiliares = async () => {
     const { data, error } = await supabase
@@ -48,9 +50,14 @@ export default function AdminFamiliares() {
     setCreating(false)
   }
 
-  const handleDelete = async (id, famNombre) => {
-    if (!window.confirm(`¿Eliminar a ${famNombre} y sus votos?`)) return
-    await supabase.from('familiares').delete().eq('id', id)
+  const handleDelete = (id, famNombre) => {
+    setConfirmDelete({ id, nombre: famNombre })
+  }
+
+  const confirmDeleteFamiliar = async () => {
+    if (!confirmDelete) return
+    await supabase.from('familiares').delete().eq('id', confirmDelete.id)
+    setConfirmDelete(null)
     await fetchFamiliares()
   }
 
@@ -180,6 +187,17 @@ export default function AdminFamiliares() {
           })}
         </div>
       )}
+
+      <ConfirmModal
+        open={Boolean(confirmDelete)}
+        title={
+          confirmDelete
+            ? `¿Eliminar a ${confirmDelete.nombre} y sus votos?`
+            : ''
+        }
+        onConfirm={confirmDeleteFamiliar}
+        onCancel={() => setConfirmDelete(null)}
+      />
     </div>
   )
 }

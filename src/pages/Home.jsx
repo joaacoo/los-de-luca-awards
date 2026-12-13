@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { Loader2, Send, AlertCircle } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import Hero from '../components/Hero'
@@ -22,6 +22,35 @@ export default function Home() {
   const [submitting, setSubmitting] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
   const [currentSectionIndex, setCurrentSectionIndex] = useState(0)
+  const [navMenuOpen, setNavMenuOpen] = useState(false)
+  const [showNavHint, setShowNavHint] = useState(true)
+  const [hasRestoredDraft, setHasRestoredDraft] = useState(false)
+  const navMenuRef = useRef(null)
+
+  const dismissNavHint = () => {
+    setShowNavHint(false)
+  }
+
+  useEffect(() => {
+    if (!showNavHint || currentSectionIndex === 0) return
+    const timer = setTimeout(dismissNavHint, 10000)
+    const onPointerDown = () => dismissNavHint()
+    window.addEventListener('pointerdown', onPointerDown, { once: true })
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('pointerdown', onPointerDown)
+    }
+  }, [showNavHint, currentSectionIndex])
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (navMenuRef.current && !navMenuRef.current.contains(e.target)) {
+        setNavMenuOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -67,6 +96,36 @@ export default function Home() {
           prev[v.terna_id] = v.nominado_id
         })
         setSelections(prev)
+      } else if (!votanteData.ya_voto && typeof window !== 'undefined') {
+        try {
+          const raw = localStorage.getItem(`losdeluca_draft_${token}`)
+          if (raw) {
+            const parsed = JSON.parse(raw)
+            if (parsed && typeof parsed === 'object') {
+              const valid = {}
+              ternasList.forEach((t) => {
+                const nomId = parsed[t.id]
+                if (nomId && (t.nominados || []).some((n) => n.id === nomId)) {
+                  valid[t.id] = nomId
+                }
+              })
+              if (Object.keys(valid).length > 0) {
+                setSelections(valid)
+                setHasRestoredDraft(true)
+                const firstPendingIdx = ternasList.findIndex(
+                  (t) => !valid[t.id]
+                )
+                if (firstPendingIdx >= 0) {
+                  setCurrentSectionIndex(firstPendingIdx + 1)
+                } else if (ternasList.length > 0) {
+                  setCurrentSectionIndex(ternasList.length)
+                }
+              }
+            }
+          }
+        } catch {
+          // Ignorar borrador corrupto
+        }
       }
 
       setLoading(false)
@@ -79,7 +138,13 @@ export default function Home() {
   }, [token])
 
   const handleSelect = (ternaId, nominadoId) => {
-    setSelections((prev) => ({ ...prev, [ternaId]: nominadoId }))
+    setSelections((prev) => {
+      const next = { ...prev, [ternaId]: nominadoId }
+      if (token && typeof window !== 'undefined') {
+        localStorage.setItem(`losdeluca_draft_${token}`, JSON.stringify(next))
+      }
+      return next
+    })
     setErrorMsg('')
   }
 
@@ -166,6 +231,9 @@ export default function Home() {
       return
     }
 
+    if (typeof window !== 'undefined' && token) {
+      localStorage.removeItem(`losdeluca_draft_${token}`)
+    }
     setVotante((prev) => ({ ...prev, ya_voto: true }))
     setSubmitting(false)
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -219,9 +287,94 @@ export default function Home() {
             <span className="font-sans text-[#F3D06B] tracking-[0.14em]">
               Los De Luca Awards
             </span>
-            <span className="text-[#A1A1AA]">
-              {votedCount} de {ternas.length} ternas
-            </span>
+            <div ref={navMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  dismissNavHint()
+                  setNavMenuOpen((o) => !o)
+                }}
+                className="text-[#A1A1AA] hover:text-[#F3D06B] transition-colors cursor-pointer py-1 px-2 -mr-2 rounded-lg"
+              >
+                {votedCount} de {ternas.length} ternas
+              </button>
+
+              <AnimatePresence>
+                {showNavHint && !navMenuOpen && showHeader && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.25 }}
+                    className="absolute right-0 top-full mt-2.5 w-max max-w-[calc(100vw-2rem)] text-center px-3 py-2 bg-[#1B1B20]/95 backdrop-blur-xl border border-[#D4AF37]/40 rounded-xl shadow-xl z-50 text-[11px] font-normal normal-case tracking-normal text-[#F5F5F0]"
+                  >
+                    <div className="absolute -top-1.5 right-5 w-3 h-3 rotate-45 bg-[#1B1B20] border-l border-t border-[#D4AF37]/40" />
+                    {hasRestoredDraft
+                      ? 'Seguí en la terna que lo dejaste'
+                      : 'Tocá acá para saltar entre ternas'}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <AnimatePresence>
+                {navMenuOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.92, y: -8 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.94, y: -6 }}
+                    transition={{
+                      type: 'spring',
+                      stiffness: 380,
+                      damping: 28,
+                      mass: 0.8,
+                    }}
+                    style={{ transformOrigin: 'top right' }}
+                    className="absolute right-0 top-full mt-2 w-48 sm:w-52 p-2.5 bg-[#1B1B20]/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl z-50"
+                  >
+                    <motion.div
+                      initial="hidden"
+                      animate="visible"
+                      variants={{
+                        hidden: {},
+                        visible: {
+                          transition: { staggerChildren: 0.015 },
+                        },
+                      }}
+                      className="grid grid-cols-5 gap-1.5"
+                    >
+                      {ternas.map((t, idx) => {
+                        const isCurrent = idx === currentSectionIndex - 1
+                        const isVoted = Boolean(selections[t.id])
+                        return (
+                          <motion.button
+                            key={t.id}
+                            type="button"
+                            variants={{
+                              hidden: { opacity: 0, scale: 0.85 },
+                              visible: { opacity: 1, scale: 1 },
+                            }}
+                            whileTap={{ scale: 0.92 }}
+                            onClick={() => {
+                              setNavMenuOpen(false)
+                              goToSection(idx + 1)
+                            }}
+                            className={`w-7 h-7 rounded-full border text-[11px] tabular-nums flex items-center justify-center transition-colors cursor-pointer ${
+                              isCurrent
+                                ? 'border-[#F3D06B] bg-[#D4AF37]/25 text-[#F3D06B] font-semibold'
+                                : isVoted
+                                  ? 'border-[#D4AF37]/45 bg-[#D4AF37]/12 text-[#F5F5F0]'
+                                  : 'border-white/10 bg-white/[0.04] text-[#A1A1AA] hover:border-white/25'
+                            }`}
+                          >
+                            {idx + 1}
+                          </motion.button>
+                        )
+                      })}
+                    </motion.div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
           <div className="h-[2px] w-full bg-white/10">
             <div
@@ -258,6 +411,7 @@ export default function Home() {
               <TernaCard
                 key={terna.id}
                 terna={terna}
+                ternaNumber={index + 1}
                 selectedNominadoId={selections[terna.id]}
                 onSelect={handleSelect}
                 hasNext={!isLast}
