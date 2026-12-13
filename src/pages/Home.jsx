@@ -13,6 +13,7 @@ export default function Home() {
   const token = searchParams.get('t')?.trim() || ''
 
   const isAnimatingRef = useRef(false)
+  const touchStartXRef = useRef(null)
   const touchStartYRef = useRef(null)
   const [loading, setLoading] = useState(true)
   const [votante, setVotante] = useState(null)
@@ -104,17 +105,32 @@ export default function Home() {
   }
 
   const handleTouchStart = (e) => {
+    touchStartXRef.current = e.touches[0].clientX
     touchStartYRef.current = e.touches[0].clientY
   }
 
   const handleTouchEnd = (e) => {
-    if (touchStartYRef.current === null || isAnimatingRef.current) return
+    if (
+      touchStartXRef.current === null ||
+      touchStartYRef.current === null ||
+      isAnimatingRef.current
+    ) {
+      return
+    }
+    const deltaX = touchStartXRef.current - e.changedTouches[0].clientX
     const deltaY = touchStartYRef.current - e.changedTouches[0].clientY
+    touchStartXRef.current = null
     touchStartYRef.current = null
-    if (deltaY > 40) {
-      goToSection(currentSectionIndex + 1)
-    } else if (deltaY < -40) {
-      goToSection(currentSectionIndex - 1)
+
+    if (
+      Math.abs(deltaY) > 55 &&
+      Math.abs(deltaY) > Math.abs(deltaX) * 1.5
+    ) {
+      if (deltaY > 0) {
+        goToSection(currentSectionIndex + 1)
+      } else {
+        goToSection(currentSectionIndex - 1)
+      }
     }
   }
 

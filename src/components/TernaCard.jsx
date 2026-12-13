@@ -114,7 +114,7 @@ export default function TernaCard({
                         )}
 
                         {isSelected && (
-                          <div className="absolute top-3 right-3 bg-[#121215]/90 border border-[#D4AF37] text-[#F3D06B] px-2.5 py-1 text-xs font-medium tracking-wider uppercase flex items-center gap-1.5">
+                          <div className="pointer-events-none absolute top-3 right-3 z-30 bg-[#121215]/90 border border-[#D4AF37] text-[#F3D06B] px-2.5 py-1 text-xs font-medium tracking-wider uppercase flex items-center gap-1.5">
                             <Check className="w-3.5 h-3.5" strokeWidth={2} />
                             <span>Elegido</span>
                           </div>
@@ -227,7 +227,7 @@ export default function TernaCard({
                     )}
 
                     {isSelected && (
-                      <div className="absolute top-3 right-3 bg-[#121215]/90 border border-[#D4AF37] text-[#F3D06B] px-2.5 py-1 text-xs font-medium tracking-wider uppercase flex items-center gap-1.5">
+                      <div className="pointer-events-none absolute top-3 right-3 z-30 bg-[#121215]/90 border border-[#D4AF37] text-[#F3D06B] px-2.5 py-1 text-xs font-medium tracking-wider uppercase flex items-center gap-1.5">
                         <Check className="w-3.5 h-3.5" strokeWidth={2} />
                         <span>Elegido</span>
                       </div>
