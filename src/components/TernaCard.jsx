@@ -12,7 +12,9 @@ export default function TernaCard({
   footerContent,
 }) {
   const carouselRef = useRef(null)
+  const carouselTouchStartRef = useRef(null)
   const [activeIndex, setActiveIndex] = useState(0)
+  const [lockHorizontal, setLockHorizontal] = useState(false)
   const nominados = terna.nominados || []
 
   const isVideoUrl = (url) => {
@@ -62,7 +64,33 @@ export default function TernaCard({
               <div
                 ref={carouselRef}
                 onScroll={handleScroll}
-                className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] px-[11%]"
+                style={{ touchAction: 'pan-x' }}
+                onTouchStart={(e) => {
+                  carouselTouchStartRef.current = {
+                    x: e.touches[0].clientX,
+                    y: e.touches[0].clientY,
+                  }
+                  setLockHorizontal(false)
+                }}
+                onTouchMove={(e) => {
+                  if (!carouselTouchStartRef.current) return
+                  const dx = Math.abs(
+                    e.touches[0].clientX - carouselTouchStartRef.current.x
+                  )
+                  const dy = Math.abs(
+                    e.touches[0].clientY - carouselTouchStartRef.current.y
+                  )
+                  if (dy > dx && dy > 6) {
+                    setLockHorizontal(true)
+                  }
+                }}
+                onTouchEnd={() => {
+                  carouselTouchStartRef.current = null
+                  setLockHorizontal(false)
+                }}
+                className={`flex gap-4 snap-x snap-mandatory no-scrollbar [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] px-[11%] ${
+                  lockHorizontal ? 'overflow-x-hidden' : 'overflow-x-auto'
+                }`}
               >
                 {nominados.map((nom) => {
                   const isSelected = selectedNominadoId === nom.id
@@ -254,9 +282,10 @@ export default function TernaCard({
             type="button"
             onClick={onNext}
             aria-label="Siguiente terna"
-            className="w-11 h-11 rounded-full bg-white/[0.08] backdrop-blur-md border border-white/15 text-[#F5F5F0] hover:bg-white/[0.12] hover:border-white/25 active:scale-95 active:bg-white/[0.16] transition-[transform,background-color,border-color] duration-100 ease-out flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+            className="h-11 px-5 rounded-full bg-[#1B1B20]/85 backdrop-blur-md border border-[#D4AF37]/30 text-[#F5F5F0] text-xs font-medium tracking-[0.12em] uppercase hover:border-[#D4AF37]/60 active:border-[#F3D06B]/75 active:bg-[#D4AF37]/[0.12] active:shadow-[0_0_0_3px_rgba(212,175,55,0.18),0_0_20px_rgba(212,175,55,0.28)] transition-all duration-200 inline-flex items-center gap-2 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
           >
-            <ChevronDown className="w-5 h-5" strokeWidth={1.75} />
+            <span>Siguiente</span>
+            <ChevronDown className="w-4 h-4 text-[#F3D06B]" strokeWidth={1.75} />
           </button>
         </div>
       ) : (

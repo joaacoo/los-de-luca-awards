@@ -171,9 +171,10 @@ export default function CleanVideo({
                   type="button"
                   onClick={handleClose}
                   aria-label="Cerrar video"
-                  className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-[#1B1B20] border border-white/20 text-[#F5F5F0] hover:text-[#F3D06B] flex items-center justify-center cursor-pointer"
+                  className="absolute top-4 right-4 z-10 h-11 px-4 rounded-full bg-[#1B1B20]/85 backdrop-blur-md border border-[#D4AF37]/30 text-[#F5F5F0] text-xs font-medium tracking-[0.12em] uppercase hover:border-[#D4AF37]/60 active:scale-95 active:bg-[#D4AF37]/15 active:border-[#D4AF37]/60 transition-[transform,background-color,border-color] duration-100 ease-out inline-flex items-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4 text-[#F3D06B]" strokeWidth={1.75} />
+                  <span>Cerrar</span>
                 </button>
 
                 <motion.div
