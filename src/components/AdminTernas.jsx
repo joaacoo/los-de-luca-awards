@@ -1,0 +1,373 @@
+import { useEffect, useState } from 'react'
+import {
+  Plus,
+  Trash2,
+  Eye,
+  EyeOff,
+  Upload,
+  Loader2,
+  User,
+  Pencil,
+  Check,
+  X,
+} from 'lucide-react'
+import { supabase } from '../lib/supabase'
+
+export default function AdminTernas() {
+  const [ternas, setTernas] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [newTitulo, setNewTitulo] = useState('')
+  const [creating, setCreating] = useState(false)
+
+  const [editingId, setEditingId] = useState(null)
+  const [editTitulo, setEditTitulo] = useState('')
+
+  const [nomForms, setNomForms] = useState({})
+  const [uploadingTernaId, setUploadingTernaId] = useState(null)
+
+  const fetchTernas = async () => {
+    const { data, error } = await supabase
+      .from('ternas')
+      .select('id, titulo, orden, activa, nominados(id, nombre, foto_url, orden)')
+      .order('orden', { ascending: true })
+
+    if (!error && data) {
+      setTernas(
+        data.map((t) => ({
+          ...t,
+          nominados: (t.nominados || []).sort((a, b) => a.orden - b.orden),
+        }))
+      )
+    }
+    setLoading(false)
+  }
+
+  useEffect(() => {
+    fetchTernas()
+  }, [])
+
+  const handleCreateTerna = async (e) => {
+    e.preventDefault()
+    if (!newTitulo.trim() || creating) return
+    setCreating(true)
+
+    const nextOrden =
+      ternas.length > 0 ? Math.max(...ternas.map((t) => t.orden)) + 1 : 1
+
+    const { error } = await supabase.from('ternas').insert({
+      titulo: newTitulo.trim(),
+      orden: nextOrden,
+      activa: true,
+    })
+
+    if (!error) {
+      setNewTitulo('')
+      await fetchTernas()
+    }
+    setCreating(false)
+  }
+
+  const handleToggleActiva = async (terna) => {
+    await supabase
+      .from('ternas')
+      .update({ activa: !terna.activa })
+      .eq('id', terna.id)
+    await fetchTernas()
+  }
+
+  const handleSaveEdit = async (id) => {
+    if (!editTitulo.trim()) return
+    await supabase
+      .from('ternas')
+      .update({ titulo: editTitulo.trim() })
+      .eq('id', id)
+    setEditingId(null)
+    await fetchTernas()
+  }
+
+  const handleDeleteTerna = async (id) => {
+    if (!window.confirm('¿Eliminar esta terna y todos sus nominados?')) return
+    await supabase.from('ternas').delete().eq('id', id)
+    await fetchTernas()
+  }
+
+  const handleAddNominado = async (e, ternaId) => {
+    e.preventDefault()
+    const form = nomForms[ternaId] || {}
+    if (!form.nombre?.trim() || uploadingTernaId) return
+
+    setUploadingTernaId(ternaId)
+    let fotoUrl = null
+
+    if (form.file) {
+      const ext = form.file.name.split('.').pop() || 'jpg'
+      const fileName = `${ternaId}/${Date.now()}-${Math.random()
+        .toString(36)
+        .slice(2, 8)}.${ext}`
+
+      const { error: uploadError } = await supabase.storage
+        .from('nominados')
+        .upload(fileName, form.file, { upsert: true })
+
+      if (!uploadError) {
+        const { data: urlData } = supabase.storage
+          .from('nominados')
+          .getPublicUrl(fileName)
+        fotoUrl = urlData.publicUrl
+      }
+    }
+
+    const terna = ternas.find((t) => t.id === ternaId)
+    const nextOrden =
+      terna?.nominados?.length > 0
+        ? Math.max(...terna.nominados.map((n) => n.orden)) + 1
+        : 1
+
+    await supabase.from('nominados').insert({
+      terna_id: ternaId,
+      nombre: form.nombre.trim(),
+      foto_url: fotoUrl,
+      orden: nextOrden,
+    })
+
+    setNomForms((prev) => ({ ...prev, [ternaId]: { nombre: '', file: null } }))
+    setUploadingTernaId(null)
+    await fetchTernas()
+  }
+
+  const handleDeleteNominado = async (id) => {
+    if (!window.confirm('¿Eliminar este nominado?')) return
+    await supabase.from('nominados').delete().eq('id', id)
+    await fetchTernas()
+  }
+
+  if (loading) {
+    return (
+      <div className="py-16 flex justify-center">
+        <Loader2 className="w-6 h-6 text-[#D4AF37] animate-spin" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-8">
+      {/* Crear nueva terna */}
+      <form
+        onSubmit={handleCreateTerna}
+        className="bg-[#141417] border border-white/10 p-5 flex flex-col sm:flex-row gap-3"
+      >
+        <input
+          type="text"
+          value={newTitulo}
+          onChange={(e) => setNewTitulo(e.target.value)}
+          placeholder="Título de la nueva terna (ej: Mejor Anécdota del Año)"
+          className="flex-1 bg-[#09090B] border border-white/15 px-3.5 py-2.5 text-sm text-[#F5F5F0] placeholder:text-[#A1A1AA]/50 focus:outline-none focus:border-[#D4AF37]"
+        />
+        <button
+          type="submit"
+          disabled={creating || !newTitulo.trim()}
+          className="px-5 py-2.5 bg-[#D4AF37] hover:bg-[#F3D06B] text-[#09090B] font-semibold text-sm uppercase tracking-wider transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
+        >
+          {creating ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <Plus className="w-4 h-4" />
+          )}
+          <span>Crear terna</span>
+        </button>
+      </form>
+
+      {/* Lista de ternas */}
+      {ternas.length === 0 ? (
+        <div className="bg-[#141417] border border-white/10 p-10 text-center text-[#A1A1AA] text-sm">
+          Todavía no creaste ninguna terna.
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {ternas.map((terna) => {
+            const form = nomForms[terna.id] || { nombre: '', file: null }
+            const isUploading = uploadingTernaId === terna.id
+
+            return (
+              <div
+                key={terna.id}
+                className="bg-[#141417] border border-white/10 p-5 sm:p-6 space-y-5"
+              >
+                {/* Cabecera de terna */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/[0.08]">
+                  {editingId === terna.id ? (
+                    <div className="flex items-center gap-2 flex-1 min-w-[200px]">
+                      <input
+                        type="text"
+                        value={editTitulo}
+                        onChange={(e) => setEditTitulo(e.target.value)}
+                        className="flex-1 bg-[#09090B] border border-[#D4AF37] px-3 py-1.5 text-sm text-[#F5F5F0] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleSaveEdit(terna.id)}
+                        className="p-2 text-[#D4AF37] hover:bg-white/5"
+                        aria-label="Guardar título"
+                      >
+                        <Check className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingId(null)}
+                        className="p-2 text-[#A1A1AA] hover:bg-white/5"
+                        aria-label="Cancelar edición"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-3">
+                      <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#F5F5F0]">
+                        {terna.titulo}
+                      </h3>
+                      <span
+                        className={`text-[11px] uppercase tracking-wider px-2 py-0.5 border ${
+                          terna.activa
+                            ? 'border-[#D4AF37]/50 text-[#F3D06B] bg-[#D4AF37]/10'
+                            : 'border-white/15 text-[#A1A1AA] bg-white/5'
+                        }`}
+                      >
+                        {terna.activa ? 'Activa' : 'Oculta'}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingId(terna.id)
+                        setEditTitulo(terna.titulo)
+                      }}
+                      className="p-2 text-[#A1A1AA] hover:text-[#F5F5F0] hover:bg-white/5 transition-colors cursor-pointer"
+                      title="Editar título"
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleActiva(terna)}
+                      className="p-2 text-[#A1A1AA] hover:text-[#F3D06B] hover:bg-white/5 transition-colors cursor-pointer"
+                      title={terna.activa ? 'Ocultar terna' : 'Activar terna'}
+                    >
+                      {terna.activa ? (
+                        <Eye className="w-4 h-4" />
+                      ) : (
+                        <EyeOff className="w-4 h-4" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteTerna(terna.id)}
+                      className="p-2 text-[#A1A1AA] hover:text-red-400 hover:bg-white/5 transition-colors cursor-pointer"
+                      title="Eliminar terna"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Nominados existentes */}
+                {terna.nominados.length > 0 && (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                    {terna.nominados.map((nom) => (
+                      <div
+                        key={nom.id}
+                        className="bg-[#09090B] border border-white/10 group relative"
+                      >
+                        <div className="aspect-[4/5] w-full overflow-hidden bg-[#141417]">
+                          {nom.foto_url ? (
+                            <img
+                              src={nom.foto_url}
+                              alt={nom.nombre}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-[#A1A1AA]/30">
+                              <User className="w-8 h-8" />
+                            </div>
+                          )}
+                        </div>
+                        <div className="p-2.5 flex items-center justify-between gap-2">
+                          <span className="text-xs sm:text-sm text-[#F5F5F0] truncate">
+                            {nom.nombre}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteNominado(nom.id)}
+                            className="text-[#A1A1AA] hover:text-red-400 p-1 shrink-0 cursor-pointer"
+                            aria-label={`Eliminar ${nom.nombre}`}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Agregar nominado */}
+                <form
+                  onSubmit={(e) => handleAddNominado(e, terna.id)}
+                  className="pt-3 border-t border-white/[0.06] flex flex-col sm:flex-row gap-3"
+                >
+                  <input
+                    type="text"
+                    value={form.nombre || ''}
+                    onChange={(e) =>
+                      setNomForms((prev) => ({
+                        ...prev,
+                        [terna.id]: { ...form, nombre: e.target.value },
+                      }))
+                    }
+                    placeholder="Nombre del nominado"
+                    className="flex-1 bg-[#09090B] border border-white/15 px-3 py-2 text-sm text-[#F5F5F0] placeholder:text-[#A1A1AA]/50 focus:outline-none focus:border-[#D4AF37]"
+                  />
+
+                  <label className="px-3.5 py-2 bg-[#09090B] border border-white/15 hover:border-[#D4AF37]/60 text-xs text-[#A1A1AA] hover:text-[#F5F5F0] flex items-center justify-center gap-2 cursor-pointer transition-colors">
+                    <Upload className="w-3.5 h-3.5 text-[#D4AF37]" />
+                    <span className="truncate max-w-[140px]">
+                      {form.file ? form.file.name : 'Subir foto'}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) =>
+                        setNomForms((prev) => ({
+                          ...prev,
+                          [terna.id]: {
+                            ...form,
+                            file: e.target.files?.[0] || null,
+                          },
+                        }))
+                      }
+                    />
+                  </label>
+
+                  <button
+                    type="submit"
+                    disabled={isUploading || !form.nombre?.trim()}
+                    className="px-4 py-2 bg-white/10 hover:bg-[#D4AF37] hover:text-[#09090B] text-[#F5F5F0] text-xs font-semibold uppercase tracking-wider transition-colors disabled:opacity-40 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    {isUploading ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Plus className="w-3.5 h-3.5" />
+                    )}
+                    <span>Agregar</span>
+                  </button>
+                </form>
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
