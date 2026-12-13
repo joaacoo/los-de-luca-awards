@@ -25,7 +25,7 @@ export default function CleanVideo({
   const timelineRef = useRef(null)
 
   const [isOpen, setIsOpen] = useState(false)
-  const [isPlaying, setIsPlaying] = useState(true)
+  const [isPlaying, setIsPlaying] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [isScrubbing, setIsScrubbing] = useState(false)
   const [isVertical, setIsVertical] = useState(false)
@@ -47,7 +47,7 @@ export default function CleanVideo({
   const handleOpen = (e) => {
     if (stopPropagation) e.stopPropagation()
     setIsOpen(true)
-    setIsPlaying(true)
+    setIsPlaying(false)
     setIsLoading(true)
     setIsScrubbing(false)
     setProgress(0)
@@ -122,10 +122,8 @@ export default function CleanVideo({
 
     if (video.paused) {
       video.play()
-      setIsPlaying(true)
     } else {
       video.pause()
-      setIsPlaying(false)
     }
   }
 
@@ -139,7 +137,7 @@ export default function CleanVideo({
           muted
           className={className}
         />
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#121215]/20">
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#121215]/20">
           <button
             type="button"
             onClick={handleOpen}
@@ -199,6 +197,8 @@ export default function CleanVideo({
                     onLoadStart={() => setIsLoading(true)}
                     onWaiting={() => setIsLoading(true)}
                     onPlaying={() => setIsLoading(false)}
+                    onPlay={() => setIsPlaying(true)}
+                    onPause={() => setIsPlaying(false)}
                     onTimeUpdate={handleTimeUpdate}
                     onEnded={() => setIsPlaying(false)}
                     className="max-h-[85dvh] max-w-full w-auto h-auto object-contain"
@@ -213,30 +213,32 @@ export default function CleanVideo({
                       onPointerCancel={handlePointerUp}
                       className="absolute bottom-0 inset-x-0 h-5 flex items-end cursor-pointer touch-none"
                     >
-                      {isScrubbing && (
-                        <div
-                          className={`pointer-events-none absolute bottom-full mb-2 -translate-x-1/2 bg-[#121215] border border-white/20 shadow-xl overflow-hidden ${
-                            isVertical ? 'w-16 h-24' : 'w-24 h-14'
-                          }`}
-                          style={{
-                            left: isVertical
-                              ? `clamp(32px, ${progress}%, calc(100% - 32px))`
-                              : `clamp(48px, ${progress}%, calc(100% - 48px))`,
-                          }}
-                        >
-                          <video
-                            ref={previewVideoRef}
-                            src={src}
-                            muted
-                            playsInline
-                            preload="metadata"
-                            className="w-full h-full object-cover"
-                          />
-                          <span className="absolute bottom-0.5 right-1 bg-black/80 px-1 text-[10px] font-medium text-[#F5F5F0] tabular-nums">
-                            {formatTime(scrubTime)}
-                          </span>
-                        </div>
-                      )}
+                      <div
+                        className={`pointer-events-none absolute bottom-full mb-2 -translate-x-1/2 bg-[#121215] border border-white/20 shadow-xl overflow-hidden transition-opacity duration-100 ${
+                          isVertical ? 'w-16 h-24' : 'w-24 h-14'
+                        } ${
+                          isScrubbing
+                            ? 'visible opacity-100'
+                            : 'invisible opacity-0'
+                        }`}
+                        style={{
+                          left: isVertical
+                            ? `clamp(32px, ${progress}%, calc(100% - 32px))`
+                            : `clamp(48px, ${progress}%, calc(100% - 48px))`,
+                        }}
+                      >
+                        <video
+                          ref={previewVideoRef}
+                          src={withFirstFrame(src)}
+                          muted
+                          playsInline
+                          preload="auto"
+                          className="w-full h-full object-cover"
+                        />
+                        <span className="absolute bottom-0.5 right-1 bg-black/80 px-1 text-[10px] font-medium text-[#F5F5F0] tabular-nums">
+                          {formatTime(scrubTime)}
+                        </span>
+                      </div>
                       <div className="relative w-full h-1 bg-white/25">
                         <div
                           className="h-full bg-[#D4AF37]"
