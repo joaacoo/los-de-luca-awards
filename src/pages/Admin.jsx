@@ -36,7 +36,7 @@ export default function Admin() {
 
   if (loading) {
     return (
-      <div className="min-h-[100dvh] bg-[#09090B] flex items-center justify-center">
+      <div className="min-h-[100dvh] bg-[#121215] flex items-center justify-center">
         <Loader2 className="w-7 h-7 text-[#D4AF37] animate-spin" />
       </div>
     )
@@ -47,8 +47,8 @@ export default function Admin() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[#09090B] text-[#F5F5F0]">
-      <header className="border-b border-white/10 bg-[#141417]">
+    <div className="min-h-[100dvh] bg-[#121215] text-[#F5F5F0]">
+      <header className="border-b border-white/10 bg-[#1B1B20]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
           <div>
             <p className="text-[11px] uppercase tracking-[0.2em] text-[#D4AF37]">

@@ -3,7 +3,7 @@ import { CheckCircle2, Award, User } from 'lucide-react'
 
 export default function VoteSuccess({ nombre, ternas, selections }) {
   return (
-    <main className="min-h-[100dvh] bg-[#09090B] text-[#F5F5F0] px-6 py-16 sm:py-24">
+    <main className="min-h-[100dvh] bg-[#121215] text-[#F5F5F0] px-6 py-16 sm:py-24">
       <motion.div
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
@@ -30,7 +30,7 @@ export default function VoteSuccess({ nombre, ternas, selections }) {
         </div>
 
         {/* Resumen de elecciones */}
-        <div className="bg-[#141417] border border-white/10 divide-y divide-white/[0.06]">
+        <div className="bg-[#1B1B20] border border-white/10 divide-y divide-white/[0.06]">
           <div className="px-6 py-4 border-b border-white/10">
             <h2 className="font-serif text-lg tracking-wide text-[#F3D06B]">
               Resumen de tus elecciones
@@ -56,7 +56,7 @@ export default function VoteSuccess({ nombre, ternas, selections }) {
                 </div>
 
                 {nominado && (
-                  <div className="w-11 h-14 shrink-0 bg-[#09090B] border border-white/10 overflow-hidden">
+                  <div className="w-11 h-14 shrink-0 bg-[#121215] border border-white/10 overflow-hidden">
                     {nominado.foto_url ? (
                       <img
                         src={nominado.foto_url}

@@ -26,7 +26,7 @@ export default function Hero({ nombre, onScrollToFirst }) {
   }, [])
 
   return (
-    <section className="relative min-h-[100dvh] flex flex-col items-center justify-between px-6 py-12 sm:py-16 bg-[#09090B] overflow-hidden">
+    <section className="relative min-h-[100dvh] snap-start snap-always flex flex-col items-center justify-between px-6 pt-12 pb-4 sm:pt-16 sm:pb-6 bg-[#121215] overflow-hidden">
       {/* Slideshow de fondo con filtro grisado y overlay oscuro */}
       <div className="absolute inset-0 z-0 pointer-events-none">
         <AnimatePresence mode="sync">
@@ -46,7 +46,7 @@ export default function Hero({ nombre, onScrollToFirst }) {
             className="absolute inset-0 w-full h-full object-cover grayscale-[15%]"
           />
         </AnimatePresence>
-        <div className="absolute inset-0 bg-gradient-to-b from-[#09090B]/55 via-[#09090B]/30 to-[#09090B]/90" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#121215]/55 via-[#121215]/30 to-[#121215]/90" />
       </div>
 
       {/* Sutil línea superior decorativa */}
@@ -78,10 +78,10 @@ export default function Hero({ nombre, onScrollToFirst }) {
       <button
         type="button"
         onClick={onScrollToFirst}
-        className="relative z-10 group flex flex-col items-center gap-3 text-sm sm:text-base font-medium tracking-[0.16em] uppercase text-[#A1A1AA] hover:text-[#F3D06B] transition-colors cursor-pointer focus:outline-none px-4 py-2"
+        className="relative z-10 group flex flex-col items-center gap-6 text-sm sm:text-base font-medium tracking-[0.16em] uppercase text-[#A1A1AA] hover:text-[#F3D06B] transition-colors cursor-pointer focus:outline-none px-4 py-2"
       >
         <span>Deslizá hacia abajo para votar</span>
-        <span className="text-[#D4AF37] animate-bounce">
+        <span className="mt-3 text-[#D4AF37] [animation:bounce_1.6s_ease-in-out_infinite]">
           <ArrowDown className="w-10 h-10 sm:w-12 sm:h-12" strokeWidth={2} />
         </span>
       </button>

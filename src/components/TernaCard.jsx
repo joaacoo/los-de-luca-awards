@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Check, ArrowDown, ChevronLeft, ChevronRight, User } from 'lucide-react'
+import { Check, ChevronDown, ChevronLeft, ChevronRight, User } from 'lucide-react'
+import CleanVideo from './CleanVideo'
 
 export default function TernaCard({
   terna,
@@ -8,6 +9,7 @@ export default function TernaCard({
   onSelect,
   onNext,
   hasNext,
+  footerContent,
 }) {
   const carouselRef = useRef(null)
   const [activeIndex, setActiveIndex] = useState(0)
@@ -40,9 +42,10 @@ export default function TernaCard({
   return (
     <section
       id={`terna-${terna.id}`}
-      className="py-16 sm:py-24 px-4 sm:px-6 max-w-6xl mx-auto border-t border-white/[0.06]"
+      className="min-h-[100dvh] snap-start snap-always flex flex-col justify-between pt-16 pb-5 px-4 sm:px-6 max-w-6xl mx-auto border-t border-white/[0.06]"
     >
-      {/* Título de la terna (sin texto descriptivo) */}
+      <div className="my-auto">
+        {/* Título de la terna (sin texto descriptivo) */}
       <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-semibold text-center text-[#F5F5F0] tracking-wide mb-10 sm:mb-14 px-2">
         {terna.titulo}
       </h2>
@@ -59,30 +62,41 @@ export default function TernaCard({
               <div
                 ref={carouselRef}
                 onScroll={handleScroll}
-                className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar px-[11%]"
+                className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] px-[11%]"
               >
                 {nominados.map((nom) => {
                   const isSelected = selectedNominadoId === nom.id
                   return (
-                    <button
+                    <div
                       key={nom.id}
-                      type="button"
-                      onClick={() => onSelect(terna.id, nom.id)}
-                      className={`w-[78%] shrink-0 snap-center text-left bg-[#141417] border transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
+                      role="button"
+                      tabIndex={0}
+                      onClick={(e) => {
+                        onSelect(terna.id, nom.id)
+                        e.currentTarget.scrollIntoView({
+                          behavior: 'smooth',
+                          inline: 'center',
+                          block: 'nearest',
+                        })
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          onSelect(terna.id, nom.id)
+                        }
+                      }}
+                      className={`w-[78%] shrink-0 snap-center text-left bg-[#1B1B20] border transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
                         isSelected
                           ? 'border-[#D4AF37]'
                           : 'border-white/10 hover:border-white/25'
                       }`}
                     >
-                      <div className="relative aspect-[4/5] w-full bg-[#09090B] overflow-hidden">
+                      <div className="relative aspect-[4/5] w-full bg-[#121215] overflow-hidden">
                         {nom.foto_url ? (
                           isVideoUrl(nom.foto_url) ? (
-                            <video
+                            <CleanVideo
                               src={nom.foto_url}
-                              controls
-                              playsInline
-                              preload="metadata"
-                              onClick={(e) => e.stopPropagation()}
+                              stopPropagation
                               className="w-full h-full object-cover"
                             />
                           ) : (
@@ -100,7 +114,7 @@ export default function TernaCard({
                         )}
 
                         {isSelected && (
-                          <div className="absolute top-3 right-3 bg-[#09090B]/90 border border-[#D4AF37] text-[#F3D06B] px-2.5 py-1 text-xs font-medium tracking-wider uppercase flex items-center gap-1.5">
+                          <div className="absolute top-3 right-3 bg-[#121215]/90 border border-[#D4AF37] text-[#F3D06B] px-2.5 py-1 text-xs font-medium tracking-wider uppercase flex items-center gap-1.5">
                             <Check className="w-3.5 h-3.5" strokeWidth={2} />
                             <span>Elegido</span>
                           </div>
@@ -112,7 +126,7 @@ export default function TernaCard({
                           {nom.nombre}
                         </p>
                       </div>
-                    </button>
+                    </div>
                   )
                 })}
               </div>
@@ -171,11 +185,18 @@ export default function TernaCard({
             {nominados.map((nom) => {
               const isSelected = selectedNominadoId === nom.id
               return (
-                <button
+                <div
                   key={nom.id}
-                  type="button"
+                  role="button"
+                  tabIndex={0}
                   onClick={() => onSelect(terna.id, nom.id)}
-                  className={`group text-left bg-[#141417] border transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      onSelect(terna.id, nom.id)
+                    }
+                  }}
+                  className={`group text-left bg-[#1B1B20] border transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
                     nominados.length <= 3 ? 'w-64 sm:w-72' : ''
                   } ${
                     isSelected
@@ -183,15 +204,12 @@ export default function TernaCard({
                       : 'border-white/10 hover:border-white/30'
                   }`}
                 >
-                  <div className="relative aspect-[4/5] w-full bg-[#09090B] overflow-hidden">
+                  <div className="relative aspect-[4/5] w-full bg-[#121215] overflow-hidden">
                     {nom.foto_url ? (
                       isVideoUrl(nom.foto_url) ? (
-                        <video
+                        <CleanVideo
                           src={nom.foto_url}
-                          controls
-                          playsInline
-                          preload="metadata"
-                          onClick={(e) => e.stopPropagation()}
+                          stopPropagation
                           className="w-full h-full object-cover"
                         />
                       ) : (
@@ -209,7 +227,7 @@ export default function TernaCard({
                     )}
 
                     {isSelected && (
-                      <div className="absolute top-3 right-3 bg-[#09090B]/90 border border-[#D4AF37] text-[#F3D06B] px-2.5 py-1 text-xs font-medium tracking-wider uppercase flex items-center gap-1.5">
+                      <div className="absolute top-3 right-3 bg-[#121215]/90 border border-[#D4AF37] text-[#F3D06B] px-2.5 py-1 text-xs font-medium tracking-wider uppercase flex items-center gap-1.5">
                         <Check className="w-3.5 h-3.5" strokeWidth={2} />
                         <span>Elegido</span>
                       </div>
@@ -221,34 +239,29 @@ export default function TernaCard({
                       {nom.nombre}
                     </p>
                   </div>
-                </button>
+                </div>
               )
             })}
           </div>
         </>
       )}
+      </div>
 
-      {/* Botón iconográfico minimalista para avanzar a la siguiente terna */}
-      <AnimatePresence>
-        {selectedNominadoId && hasNext && (
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-            transition={{ duration: 0.25 }}
-            className="flex justify-center mt-10"
+      {/* Flecha discreta para avanzar a la siguiente terna o botón de envío en la última */}
+      {hasNext ? (
+        <div className="flex justify-center mt-4">
+          <button
+            type="button"
+            onClick={onNext}
+            aria-label="Siguiente terna"
+            className="w-11 h-11 rounded-full bg-white/[0.08] backdrop-blur-md border border-white/15 text-[#F5F5F0] hover:bg-white/[0.12] hover:border-white/25 active:scale-95 active:bg-white/[0.16] transition-[transform,background-color,border-color] duration-100 ease-out flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
           >
-            <button
-              type="button"
-              onClick={onNext}
-              aria-label="Siguiente terna"
-              className="w-11 h-11 rounded-full border border-[#D4AF37]/60 bg-[#141417] text-[#F3D06B] hover:bg-[#D4AF37] hover:text-[#09090B] transition-colors flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
-            >
-              <ArrowDown className="w-5 h-5" strokeWidth={1.75} />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <ChevronDown className="w-5 h-5" strokeWidth={1.75} />
+          </button>
+        </div>
+      ) : (
+        footerContent && <div className="mt-4">{footerContent}</div>
+      )}
     </section>
   )
 }

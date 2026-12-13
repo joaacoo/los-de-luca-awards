@@ -86,19 +86,19 @@ export default function AdminFamiliares() {
       {/* Agregar familiar */}
       <form
         onSubmit={handleAdd}
-        className="bg-[#141417] border border-white/10 p-5 flex flex-col sm:flex-row gap-3"
+        className="bg-[#1B1B20] border border-white/10 p-5 flex flex-col sm:flex-row gap-3"
       >
         <input
           type="text"
           value={nombre}
           onChange={(e) => setNombre(e.target.value)}
           placeholder="Nombre del familiar (ej: Tía Marta)"
-          className="flex-1 bg-[#09090B] border border-white/15 px-3.5 py-2.5 text-sm text-[#F5F5F0] placeholder:text-[#A1A1AA]/50 focus:outline-none focus:border-[#D4AF37]"
+          className="flex-1 bg-[#121215] border border-white/15 px-3.5 py-2.5 text-sm text-[#F5F5F0] placeholder:text-[#A1A1AA]/50 focus:outline-none focus:border-[#D4AF37]"
         />
         <button
           type="submit"
           disabled={creating || !nombre.trim()}
-          className="px-5 py-2.5 bg-[#D4AF37] hover:bg-[#F3D06B] text-[#09090B] font-semibold text-sm uppercase tracking-wider transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
+          className="px-5 py-2.5 bg-[#D4AF37] hover:bg-[#F3D06B] text-[#121215] font-semibold text-sm uppercase tracking-wider transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
         >
           {creating ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -111,11 +111,11 @@ export default function AdminFamiliares() {
 
       {/* Lista de familiares */}
       {familiares.length === 0 ? (
-        <div className="bg-[#141417] border border-white/10 p-10 text-center text-[#A1A1AA] text-sm">
+        <div className="bg-[#1B1B20] border border-white/10 p-10 text-center text-[#A1A1AA] text-sm">
           Todavía no hay familiares cargados.
         </div>
       ) : (
-        <div className="bg-[#141417] border border-white/10 divide-y divide-white/[0.06]">
+        <div className="bg-[#1B1B20] border border-white/10 divide-y divide-white/[0.06]">
           {familiares.map((fam) => {
             const isCopied = copiedId === fam.id
             return (
@@ -142,7 +142,7 @@ export default function AdminFamiliares() {
                   <button
                     type="button"
                     onClick={() => handleCopy(fam)}
-                    className="px-3 py-1.5 bg-[#09090B] border border-white/15 hover:border-[#D4AF37]/60 text-xs text-[#F5F5F0] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="px-3 py-1.5 bg-[#121215] border border-white/15 hover:border-[#D4AF37]/60 text-xs text-[#F5F5F0] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     {isCopied ? (
                       <>
@@ -160,7 +160,7 @@ export default function AdminFamiliares() {
                   <button
                     type="button"
                     onClick={() => handleWhatsApp(fam)}
-                    className="px-3 py-1.5 bg-[#09090B] border border-white/15 hover:border-[#D4AF37]/60 text-xs text-[#F5F5F0] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="px-3 py-1.5 bg-[#121215] border border-white/15 hover:border-[#D4AF37]/60 text-xs text-[#F5F5F0] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <MessageCircle className="w-3.5 h-3.5 text-[#D4AF37]" />
                     <span>Enviar por WhatsApp</span>

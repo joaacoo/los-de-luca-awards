@@ -3,8 +3,8 @@
 @theme {
   --font-serif: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --color-obsidian: #09090B;
-  --color-charcoal: #141417;
+  --color-obsidian: #121215;
+  --color-charcoal: #1B1B20;
   --color-gold: #D4AF37;
   --color-champagne: #F3D06B;
 }
@@ -12,7 +12,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #09090B;
+    background-color: #121215;
     color: #F5F5F0;
     font-family: var(--font-sans);
   }

@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { Loader2, Send, AlertCircle } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import Hero from '../components/Hero'
@@ -11,22 +12,15 @@ export default function Home() {
   const [searchParams] = useSearchParams()
   const token = searchParams.get('t')?.trim() || ''
 
+  const isAnimatingRef = useRef(false)
+  const touchStartYRef = useRef(null)
   const [loading, setLoading] = useState(true)
   const [votante, setVotante] = useState(null)
   const [ternas, setTernas] = useState([])
   const [selections, setSelections] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
-  const [showHeader, setShowHeader] = useState(false)
-
-  useEffect(() => {
-    const onScroll = () => {
-      setShowHeader(window.scrollY > window.innerHeight * 0.75)
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    onScroll()
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+  const [currentSectionIndex, setCurrentSectionIndex] = useState(0)
 
   useEffect(() => {
     let active = true
@@ -88,10 +82,39 @@ export default function Home() {
     setErrorMsg('')
   }
 
-  const scrollToElement = (id) => {
-    const el = document.getElementById(id)
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const totalSections = 1 + ternas.length
+
+  const goToSection = (index) => {
+    const clamped = Math.max(0, Math.min(index, totalSections - 1))
+    if (clamped === currentSectionIndex || isAnimatingRef.current) return
+    isAnimatingRef.current = true
+    setCurrentSectionIndex(clamped)
+    setTimeout(() => {
+      isAnimatingRef.current = false
+    }, 850)
+  }
+
+  const handleWheel = (e) => {
+    if (isAnimatingRef.current || Math.abs(e.deltaY) < 20) return
+    if (e.deltaY > 0) {
+      goToSection(currentSectionIndex + 1)
+    } else {
+      goToSection(currentSectionIndex - 1)
+    }
+  }
+
+  const handleTouchStart = (e) => {
+    touchStartYRef.current = e.touches[0].clientY
+  }
+
+  const handleTouchEnd = (e) => {
+    if (touchStartYRef.current === null || isAnimatingRef.current) return
+    const deltaY = touchStartYRef.current - e.changedTouches[0].clientY
+    touchStartYRef.current = null
+    if (deltaY > 40) {
+      goToSection(currentSectionIndex + 1)
+    } else if (deltaY < -40) {
+      goToSection(currentSectionIndex - 1)
     }
   }
 
@@ -102,8 +125,7 @@ export default function Home() {
 
     if (votedCount < totalTernas) {
       setErrorMsg(
-        `Te falta elegir en ${totalTernas - votedCount} ${
-          totalTernas - votedCount === 1 ? 'terna' : 'ternas'
+        `Te falta elegir en ${totalTernas - votedCount} ${totalTernas - votedCount === 1 ? 'terna' : 'ternas'
         } antes de enviar.`
       )
       return
@@ -135,7 +157,7 @@ export default function Home() {
 
   if (loading) {
     return (
-      <div className="min-h-[100dvh] bg-[#09090B] flex items-center justify-center">
+      <div className="min-h-[100dvh] bg-[#121215] flex items-center justify-center">
         <Loader2 className="w-7 h-7 text-[#D4AF37] animate-spin" />
       </div>
     )
@@ -156,18 +178,26 @@ export default function Home() {
   }
 
   const votedCount = ternas.filter((t) => Boolean(selections[t.id])).length
+  const missingCount = ternas.length - votedCount
+  const allVoted = ternas.length > 0 && missingCount === 0
   const progressPct = ternas.length > 0 ? (votedCount / ternas.length) * 100 : 0
 
+  const showHeader = currentSectionIndex > 0
+
   return (
-    <div className="min-h-[100dvh] bg-[#09090B] text-[#F5F5F0]">
+    <div
+      onWheel={handleWheel}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      className="h-[100dvh] overflow-hidden bg-[#121215] text-[#F5F5F0]"
+    >
       {/* Barra de progreso fija arriba (visible solo al scrollear) */}
       {ternas.length > 0 && (
         <header
-          className={`fixed top-0 inset-x-0 z-40 bg-[#09090B]/95 backdrop-blur-sm border-b border-white/[0.08] transition-all duration-300 ${
-            showHeader
-              ? 'opacity-100 translate-y-0'
-              : 'opacity-0 -translate-y-full pointer-events-none'
-          }`}
+          className={`fixed top-0 inset-x-0 z-40 bg-[#121215]/95 backdrop-blur-sm border-b border-white/[0.08] transition-all duration-300 ${showHeader
+            ? 'opacity-100 translate-y-0'
+            : 'opacity-0 -translate-y-full pointer-events-none'
+            }`}
         >
           <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between text-sm sm:text-base font-semibold tracking-wider uppercase">
             <span className="font-sans text-[#F3D06B] tracking-[0.14em]">
@@ -186,13 +216,18 @@ export default function Home() {
         </header>
       )}
 
-      {/* Paso 1: Portada de Bienvenida */}
-      <Hero
-        nombre={votante.nombre}
-        onScrollToFirst={() => {
-          if (ternas.length > 0) scrollToElement(`terna-${ternas[0].id}`)
-        }}
-      />
+      <motion.div
+        animate={{ y: `-${currentSectionIndex * 100}dvh` }}
+        transition={{ duration: 0.85, ease: [0.65, 0, 0.35, 1] }}
+        className="will-change-transform"
+      >
+        {/* Paso 1: Portada de Bienvenida */}
+        <Hero
+          nombre={votante.nombre}
+          onScrollToFirst={() => {
+            if (ternas.length > 0) goToSection(1)
+          }}
+        />
 
       {/* Paso 2: Votación por Ternas */}
       <main>
@@ -201,51 +236,61 @@ export default function Home() {
             Todavía no hay ternas activas para votar.
           </div>
         ) : (
-          <>
-            {ternas.map((terna, index) => (
+          ternas.map((terna, index) => {
+            const isLast = index === ternas.length - 1
+            return (
               <TernaCard
                 key={terna.id}
                 terna={terna}
                 selectedNominadoId={selections[terna.id]}
                 onSelect={handleSelect}
-                hasNext={index < ternas.length - 1}
-                onNext={() =>
-                  scrollToElement(`terna-${ternas[index + 1].id}`)
+                hasNext={!isLast}
+                onNext={() => goToSection(index + 2)}
+                footerContent={
+                  isLast ? (
+                    <div className="max-w-md mx-auto text-center">
+                      {errorMsg && (
+                        <div className="mb-3 p-3 bg-red-950/90 border border-red-500/40 text-red-200 text-xs flex items-center justify-center gap-2">
+                          <AlertCircle className="w-4 h-4 shrink-0" />
+                          <span>{errorMsg}</span>
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={handleSubmit}
+                        disabled={!allVoted || submitting}
+                        className={`w-full px-8 py-4 font-semibold tracking-wider uppercase text-sm transition-colors inline-flex items-center justify-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D06B] ${allVoted
+                          ? 'bg-[#D4AF37] hover:bg-[#F3D06B] text-[#121215] cursor-pointer'
+                          : 'bg-white/10 text-[#A1A1AA] cursor-not-allowed'
+                          }`}
+                      >
+                        {submitting ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <span>Registrando votos...</span>
+                          </>
+                        ) : allVoted ? (
+                          <>
+                            <Send className="w-4 h-4" />
+                            <span>Enviar mis votos</span>
+                          </>
+                        ) : (
+                          <span>
+                            Falta votar {missingCount}{' '}
+                            {missingCount === 1 ? 'terna' : 'ternas'}
+                          </span>
+                        )}
+                      </button>
+                    </div>
+                  ) : null
                 }
               />
-            ))}
-
-            {/* Paso 3: Envío */}
-            <section className="py-10 px-6 max-w-xl mx-auto text-center border-t border-white/[0.06]">
-              {errorMsg && (
-                <div className="mb-6 p-4 bg-red-950/40 border border-red-500/40 text-red-200 text-sm flex items-center justify-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>{errorMsg}</span>
-                </div>
-              )}
-
-              <button
-                type="button"
-                onClick={handleSubmit}
-                disabled={submitting}
-                className="w-full sm:w-auto min-w-[260px] px-8 py-4 bg-[#D4AF37] hover:bg-[#F3D06B] text-[#09090B] font-semibold tracking-wider uppercase text-sm transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-2.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D06B]"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Registrando votos...</span>
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-4 h-4" />
-                    <span>Enviar mis votos</span>
-                  </>
-                )}
-              </button>
-            </section>
-          </>
+            )
+          })
         )}
       </main>
+      </motion.div>
     </div>
   )
 }

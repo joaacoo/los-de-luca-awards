@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import CleanVideo from './CleanVideo'
 
 export default function AdminTernas() {
   const [ternas, setTernas] = useState([])
@@ -77,11 +78,21 @@ export default function AdminTernas() {
   }
 
   const handleToggleActiva = async (terna) => {
-    await supabase
+    const nextActiva = !terna.activa
+    setTernas((prev) =>
+      prev.map((t) => (t.id === terna.id ? { ...t, activa: nextActiva } : t))
+    )
+
+    const { error } = await supabase
       .from('ternas')
-      .update({ activa: !terna.activa })
+      .update({ activa: nextActiva })
       .eq('id', terna.id)
-    await fetchTernas()
+
+    if (error) {
+      setTernas((prev) =>
+        prev.map((t) => (t.id === terna.id ? { ...t, activa: terna.activa } : t))
+      )
+    }
   }
 
   const handleSaveEdit = async (id) => {
@@ -163,19 +174,19 @@ export default function AdminTernas() {
       {/* Crear nueva terna */}
       <form
         onSubmit={handleCreateTerna}
-        className="bg-[#141417] border border-white/10 p-5 flex flex-col sm:flex-row gap-3"
+        className="bg-[#1B1B20] border border-white/10 p-5 flex flex-col sm:flex-row gap-3"
       >
         <input
           type="text"
           value={newTitulo}
           onChange={(e) => setNewTitulo(e.target.value)}
           placeholder="Título de la nueva terna (ej: Mejor Anécdota del Año)"
-          className="flex-1 bg-[#09090B] border border-white/15 px-3.5 py-2.5 text-sm text-[#F5F5F0] placeholder:text-[#A1A1AA]/50 focus:outline-none focus:border-[#D4AF37]"
+          className="flex-1 bg-[#121215] border border-white/15 px-3.5 py-2.5 text-sm text-[#F5F5F0] placeholder:text-[#A1A1AA]/50 focus:outline-none focus:border-[#D4AF37]"
         />
         <button
           type="submit"
           disabled={creating || !newTitulo.trim()}
-          className="px-5 py-2.5 bg-[#D4AF37] hover:bg-[#F3D06B] text-[#09090B] font-semibold text-sm uppercase tracking-wider transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
+          className="px-5 py-2.5 bg-[#D4AF37] hover:bg-[#F3D06B] text-[#121215] font-semibold text-sm uppercase tracking-wider transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
         >
           {creating ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -188,7 +199,7 @@ export default function AdminTernas() {
 
       {/* Lista de ternas */}
       {ternas.length === 0 ? (
-        <div className="bg-[#141417] border border-white/10 p-10 text-center text-[#A1A1AA] text-sm">
+        <div className="bg-[#1B1B20] border border-white/10 p-10 text-center text-[#A1A1AA] text-sm">
           Todavía no creaste ninguna terna.
         </div>
       ) : (
@@ -200,7 +211,7 @@ export default function AdminTernas() {
             return (
               <div
                 key={terna.id}
-                className="bg-[#141417] border border-white/10 p-5 sm:p-6 space-y-5"
+                className="bg-[#1B1B20] border border-white/10 p-5 sm:p-6 space-y-5"
               >
                 {/* Cabecera de terna */}
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/[0.08]">
@@ -210,7 +221,7 @@ export default function AdminTernas() {
                         type="text"
                         value={editTitulo}
                         onChange={(e) => setEditTitulo(e.target.value)}
-                        className="flex-1 bg-[#09090B] border border-[#D4AF37] px-3 py-1.5 text-sm text-[#F5F5F0] focus:outline-none"
+                        className="flex-1 bg-[#121215] border border-[#D4AF37] px-3 py-1.5 text-sm text-[#F5F5F0] focus:outline-none"
                       />
                       <button
                         type="button"
@@ -235,11 +246,10 @@ export default function AdminTernas() {
                         {terna.titulo}
                       </h3>
                       <span
-                        className={`text-[11px] uppercase tracking-wider px-2 py-0.5 border ${
-                          terna.activa
+                        className={`text-[11px] uppercase tracking-wider px-2 py-0.5 border ${terna.activa
                             ? 'border-[#D4AF37]/50 text-[#F3D06B] bg-[#D4AF37]/10'
                             : 'border-white/15 text-[#A1A1AA] bg-white/5'
-                        }`}
+                          }`}
                       >
                         {terna.activa ? 'Activa' : 'Oculta'}
                       </span>
@@ -287,16 +297,13 @@ export default function AdminTernas() {
                     {terna.nominados.map((nom) => (
                       <div
                         key={nom.id}
-                        className="bg-[#09090B] border border-white/10 group relative"
+                        className="bg-[#121215] border border-white/10 group relative"
                       >
-                        <div className="aspect-[4/5] w-full overflow-hidden bg-[#141417]">
+                        <div className="aspect-[4/5] w-full overflow-hidden bg-[#1B1B20]">
                           {nom.foto_url ? (
                             isVideoUrl(nom.foto_url) ? (
-                              <video
+                              <CleanVideo
                                 src={nom.foto_url}
-                                controls
-                                playsInline
-                                preload="metadata"
                                 className="w-full h-full object-cover"
                               />
                             ) : (
@@ -349,10 +356,10 @@ export default function AdminTernas() {
                         }))
                       }
                       placeholder="Nombre del nominado"
-                      className="flex-1 bg-[#09090B] border border-white/15 px-3 py-2 text-sm text-[#F5F5F0] placeholder:text-[#A1A1AA]/50 focus:outline-none focus:border-[#D4AF37]"
+                      className="flex-1 bg-[#121215] border border-white/15 px-3 py-2 text-sm text-[#F5F5F0] placeholder:text-[#A1A1AA]/50 focus:outline-none focus:border-[#D4AF37]"
                     />
 
-                    <label className="px-3.5 py-2 bg-[#09090B] border border-white/15 hover:border-[#D4AF37]/60 text-xs text-[#A1A1AA] hover:text-[#F5F5F0] flex items-center justify-center gap-2 cursor-pointer transition-colors">
+                    <label className="px-3.5 py-2 bg-[#121215] border border-white/15 hover:border-[#D4AF37]/60 text-xs text-[#A1A1AA] hover:text-[#F5F5F0] flex items-center justify-center gap-2 cursor-pointer transition-colors">
                       <Upload className="w-3.5 h-3.5 text-[#D4AF37]" />
                       <span className="truncate max-w-[140px]">
                         {form.file ? form.file.name : 'Subir foto o video'}
@@ -369,11 +376,17 @@ export default function AdminTernas() {
                             e.target.value = ''
                             return
                           }
+                          if (form.previewUrl) {
+                            URL.revokeObjectURL(form.previewUrl)
+                          }
                           setNomForms((prev) => ({
                             ...prev,
                             [terna.id]: {
                               ...form,
                               file: selected,
+                              previewUrl: selected
+                                ? URL.createObjectURL(selected)
+                                : null,
                             },
                           }))
                         }}
@@ -383,7 +396,7 @@ export default function AdminTernas() {
                     <button
                       type="submit"
                       disabled={isUploading || !form.nombre?.trim()}
-                      className="px-4 py-2 bg-white/10 hover:bg-[#D4AF37] hover:text-[#09090B] text-[#F5F5F0] text-xs font-semibold uppercase tracking-wider transition-colors disabled:opacity-40 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="px-4 py-2 bg-white/10 hover:bg-[#D4AF37] hover:text-[#121215] text-[#F5F5F0] text-xs font-semibold uppercase tracking-wider transition-colors disabled:opacity-40 inline-flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       {isUploading ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -395,24 +408,35 @@ export default function AdminTernas() {
                   </div>
 
                   {form.file && (
-                    <div className="w-24 aspect-[4/5] bg-[#09090B] border border-white/10 overflow-hidden">
-                      {form.file.type.startsWith('video/') ? (
-                        <video
-                          src={URL.createObjectURL(form.file)}
-                          controls
-                          playsInline
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <img
-                          src={URL.createObjectURL(form.file)}
-                          alt="Vista previa"
-                          className="w-full h-full object-cover"
-                        />
-                      )}
-                    </div>
+                      <div className="relative w-24 aspect-[4/5] bg-[#121215] border border-white/10 overflow-hidden">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setNomForms((prev) => ({
+                              ...prev,
+                              [terna.id]: { ...form, file: null, previewUrl: null },
+                            }))
+                          }
+                          aria-label="Quitar archivo"
+                          className="absolute top-1.5 right-1.5 z-10 w-6 h-6 bg-[#121215]/90 border border-red-500/40 text-red-400 hover:text-red-300 hover:border-red-400 flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                        {form.file.type.startsWith('video/') ? (
+                          <CleanVideo
+                            src={form.previewUrl}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <img
+                            src={form.previewUrl}
+                            alt="Vista previa"
+                            className="w-full h-full object-cover"
+                          />
+                        )}
+                      </div>
                   )}
-                </form>
+                    </form>
               </div>
             )
           })}

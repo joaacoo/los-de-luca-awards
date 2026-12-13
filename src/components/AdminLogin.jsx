@@ -26,8 +26,8 @@ export default function AdminLogin() {
   }
 
   return (
-    <main className="min-h-[100dvh] bg-[#09090B] text-[#F5F5F0] flex items-center justify-center px-6 py-12">
-      <div className="max-w-md w-full bg-[#141417] border border-white/10 p-8 sm:p-10">
+    <main className="min-h-[100dvh] bg-[#121215] text-[#F5F5F0] flex items-center justify-center px-6 py-12">
+      <div className="max-w-md w-full bg-[#1B1B20] border border-white/10 p-8 sm:p-10">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-10 h-10 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 flex items-center justify-center text-[#D4AF37]">
             <Lock className="w-4 h-4" />
@@ -64,7 +64,7 @@ export default function AdminLogin() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@ejemplo.com"
-              className="w-full bg-[#09090B] border border-white/15 px-3.5 py-2.5 text-sm text-[#F5F5F0] placeholder:text-[#A1A1AA]/40 focus:outline-none focus:border-[#D4AF37]"
+              className="w-full bg-[#121215] border border-white/15 px-3.5 py-2.5 text-sm text-[#F5F5F0] placeholder:text-[#A1A1AA]/40 focus:outline-none focus:border-[#D4AF37]"
             />
           </div>
 
@@ -82,14 +82,14 @@ export default function AdminLogin() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full bg-[#09090B] border border-white/15 px-3.5 py-2.5 text-sm text-[#F5F5F0] placeholder:text-[#A1A1AA]/40 focus:outline-none focus:border-[#D4AF37]"
+              className="w-full bg-[#121215] border border-white/15 px-3.5 py-2.5 text-sm text-[#F5F5F0] placeholder:text-[#A1A1AA]/40 focus:outline-none focus:border-[#D4AF37]"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-2 py-3 bg-[#D4AF37] hover:bg-[#F3D06B] text-[#09090B] font-semibold text-sm uppercase tracking-wider transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full mt-2 py-3 bg-[#D4AF37] hover:bg-[#F3D06B] text-[#121215] font-semibold text-sm uppercase tracking-wider transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
           >
             {loading ? (
               <>
