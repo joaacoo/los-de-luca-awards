@@ -15,7 +15,13 @@ export default function TernaCard({
   const carouselTouchStartRef = useRef(null)
   const [activeIndex, setActiveIndex] = useState(0)
   const [lockHorizontal, setLockHorizontal] = useState(false)
+  const [isGlowing, setIsGlowing] = useState(false)
   const nominados = terna.nominados || []
+
+  const triggerGlow = () => {
+    setIsGlowing(true)
+    setTimeout(() => setIsGlowing(false), 320)
+  }
 
   const isVideoUrl = (url) => {
     if (!url) return false
@@ -280,9 +286,17 @@ export default function TernaCard({
         <div className="flex justify-center mt-4">
           <button
             type="button"
-            onClick={onNext}
+            onPointerDown={triggerGlow}
+            onClick={() => {
+              triggerGlow()
+              onNext()
+            }}
             aria-label="Siguiente terna"
-            className="h-11 px-5 rounded-full bg-[#1B1B20]/85 backdrop-blur-md border border-[#D4AF37]/30 text-[#F5F5F0] text-xs font-medium tracking-[0.12em] uppercase hover:border-[#D4AF37]/60 active:border-[#F3D06B]/75 active:bg-[#D4AF37]/[0.12] active:shadow-[0_0_0_3px_rgba(212,175,55,0.18),0_0_20px_rgba(212,175,55,0.28)] transition-all duration-200 inline-flex items-center gap-2 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+            className={`h-11 px-5 rounded-full bg-[#1B1B20]/85 backdrop-blur-md border text-[#F5F5F0] text-xs font-medium tracking-[0.12em] uppercase transition-all duration-500 ease-out inline-flex items-center gap-2 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
+              isGlowing
+                ? 'border-[#F3D06B]/80 bg-[#D4AF37]/[0.14] shadow-[0_0_0_3px_rgba(212,175,55,0.22),0_0_24px_rgba(212,175,55,0.34)]'
+                : 'border-[#D4AF37]/30 hover:border-[#D4AF37]/60'
+            }`}
           >
             <span>Siguiente</span>
             <ChevronDown className="w-4 h-4 text-[#F3D06B]" strokeWidth={1.75} />

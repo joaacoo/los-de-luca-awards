@@ -1,23 +1,23 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { Loader2, Users, Vote, CheckCircle2, User, ChevronDown } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import ThumbImage, { preloadImages } from './ThumbImage'
 
 export default function AdminStats() {
   const [loading, setLoading] = useState(true)
   const [ternas, setTernas] = useState([])
   const [votos, setVotos] = useState([])
   const [familiares, setFamiliares] = useState([])
+
   const [selectedFamiliarId, setSelectedFamiliarId] = useState('all')
   const [selectedTernaId, setSelectedTernaId] = useState('all')
-  const [dropdownOpen, setDropdownOpen] = useState(false)
-  const [ternaDropdownOpen, setTernaDropdownOpen] = useState(false)
+  const [openMenu, setOpenMenu] = useState(null)
   const filtersRef = useRef(null)
 
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (filtersRef.current && !filtersRef.current.contains(e.target)) {
-        setDropdownOpen(false)
-        setTernaDropdownOpen(false)
+        setOpenMenu(null)
       }
     }
     document.addEventListener('mousedown', handleClickOutside)
@@ -38,11 +38,13 @@ export default function AdminStats() {
     ])
 
     if (ternasRes.data) {
-      setTernas(
-        ternasRes.data.map((t) => ({
-          ...t,
-          nominados: (t.nominados || []).sort((a, b) => a.orden - b.orden),
-        }))
+      const formatted = ternasRes.data.map((t) => ({
+        ...t,
+        nominados: (t.nominados || []).sort((a, b) => a.orden - b.orden),
+      }))
+      setTernas(formatted)
+      preloadImages(
+        formatted.flatMap((t) => t.nominados).map((n) => n.foto_url)
       )
     }
     if (votosRes.data) setVotos(votosRes.data)
@@ -83,129 +85,99 @@ export default function AdminStats() {
   const votaron = familiares.filter((f) => f.ya_voto)
   const selectedFamiliar = votaron.find((f) => f.id === selectedFamiliarId)
   const selectedTerna = ternas.find((t) => t.id === selectedTernaId)
+
   const visibleTernas =
     selectedTernaId === 'all'
       ? ternas
       : ternas.filter((t) => t.id === selectedTernaId)
 
+  const renderSelect = ({
+    id,
+    label,
+    valueLabel,
+    options,
+    currentValue,
+    onSelect,
+  }) => {
+    const isOpen = openMenu === id
+    return (
+      <div className="relative w-full">
+        <span className="block text-[11px] uppercase tracking-wider text-[#A1A1AA] mb-1.5">
+          {label}
+        </span>
+        <button
+          type="button"
+          onClick={() => setOpenMenu(isOpen ? null : id)}
+          className="w-full bg-[#121215] border border-white/15 hover:border-[#D4AF37]/60 px-3.5 py-2 text-base sm:text-sm text-[#F5F5F0] flex items-center justify-between gap-3 transition-colors cursor-pointer focus:outline-none focus:border-[#D4AF37]"
+        >
+          <span className="truncate">{valueLabel}</span>
+          <ChevronDown
+            className={`w-4 h-4 text-[#A1A1AA] shrink-0 transition-transform duration-200 ${
+              isOpen ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+
+        {isOpen && (
+          <div className="absolute left-0 right-0 -mt-px z-50 bg-[#1B1B20] border border-white/15 shadow-2xl py-1 max-h-64 overflow-y-auto">
+            {options.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => {
+                  onSelect(opt.value)
+                  setOpenMenu(null)
+                }}
+                className={`w-full text-left px-3.5 py-2.5 text-base sm:text-sm transition-colors cursor-pointer ${
+                  currentValue === opt.value
+                    ? 'bg-[#D4AF37]/15 text-[#F3D06B] font-medium'
+                    : 'text-[#F5F5F0] hover:bg-white/10'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-8">
-      {/* Filtros por familiar y por pregunta/terna */}
-      <div className="bg-[#1B1B20] border border-white/10 p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <span className="text-xs uppercase tracking-wider text-[#A1A1AA]">
-          Vista de resultados
-        </span>
-        <div ref={filtersRef} className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-          {/* Selector de familiar */}
-          <div className="relative w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={() => {
-                setDropdownOpen((o) => !o)
-                setTernaDropdownOpen(false)
-              }}
-              className="w-full sm:w-[240px] bg-[#121215] border border-white/15 hover:border-[#D4AF37]/60 px-4 py-2 text-sm text-[#F5F5F0] flex items-center justify-between gap-4 transition-colors cursor-pointer focus:outline-none focus:border-[#D4AF37]"
-            >
-              <span className="truncate">
-                {selectedFamiliar
-                  ? `Boleta de ${selectedFamiliar.nombre}`
-                  : 'Resumen General'}
-              </span>
-              <ChevronDown
-                className={`w-4 h-4 text-[#A1A1AA] shrink-0 transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''
-                  }`}
-              />
-            </button>
+      {/* Barra de filtros */}
+      <div
+        ref={filtersRef}
+        className="relative z-30 bg-[#1B1B20] border border-white/10 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3"
+      >
+        {renderSelect({
+          id: 'familiar',
+          label: 'Participante',
+          valueLabel: selectedFamiliar
+            ? `Boleta de ${selectedFamiliar.nombre}`
+            : 'Todos los participantes',
+          currentValue: selectedFamiliarId,
+          onSelect: setSelectedFamiliarId,
+          options: [
+            { value: 'all', label: 'Todos los participantes' },
+            ...votaron.map((f) => ({
+              value: f.id,
+              label: `Boleta de ${f.nombre}`,
+            })),
+          ],
+        })}
 
-            {dropdownOpen && (
-              <div className="absolute right-0 -mt-px w-full sm:w-[240px] z-30 bg-[#1B1B20] border border-white/15 shadow-xl py-1 max-h-64 overflow-y-auto">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedFamiliarId('all')
-                    setDropdownOpen(false)
-                  }}
-                  className={`w-full text-left px-4 py-2.5 text-sm transition-colors cursor-pointer ${selectedFamiliarId === 'all'
-                      ? 'bg-[#D4AF37]/15 text-[#F3D06B] font-medium'
-                      : 'text-[#F5F5F0] hover:bg-white/10'
-                    }`}
-                >
-                  Resumen General
-                </button>
-                {votaron.map((f) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedFamiliarId(f.id)
-                      setDropdownOpen(false)
-                    }}
-                    className={`w-full text-left px-4 py-2.5 text-sm transition-colors cursor-pointer ${selectedFamiliarId === f.id
-                        ? 'bg-[#D4AF37]/15 text-[#F3D06B] font-medium'
-                        : 'text-[#F5F5F0] hover:bg-white/10'
-                      }`}
-                  >
-                    Boleta de {f.nombre}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Selector de pregunta/terna */}
-          <div className="relative w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={() => {
-                setTernaDropdownOpen((o) => !o)
-                setDropdownOpen(false)
-              }}
-              className="w-full sm:w-[240px] bg-[#121215] border border-white/15 hover:border-[#D4AF37]/60 px-4 py-2 text-sm text-[#F5F5F0] flex items-center justify-between gap-4 transition-colors cursor-pointer focus:outline-none focus:border-[#D4AF37]"
-            >
-              <span className="truncate">
-                {selectedTerna ? selectedTerna.titulo : 'Todas las preguntas'}
-              </span>
-              <ChevronDown
-                className={`w-4 h-4 text-[#A1A1AA] shrink-0 transition-transform duration-200 ${ternaDropdownOpen ? 'rotate-180' : ''
-                  }`}
-              />
-            </button>
-
-            {ternaDropdownOpen && (
-              <div className="absolute right-0 -mt-px w-full sm:w-[240px] z-30 bg-[#1B1B20] border border-white/15 shadow-xl py-1 max-h-64 overflow-y-auto">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedTernaId('all')
-                    setTernaDropdownOpen(false)
-                  }}
-                  className={`w-full text-left px-4 py-2.5 text-sm transition-colors cursor-pointer ${selectedTernaId === 'all'
-                      ? 'bg-[#D4AF37]/15 text-[#F3D06B] font-medium'
-                      : 'text-[#F5F5F0] hover:bg-white/10'
-                    }`}
-                >
-                  Todas las preguntas
-                </button>
-                {ternas.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedTernaId(t.id)
-                      setTernaDropdownOpen(false)
-                    }}
-                    className={`w-full text-left px-4 py-2.5 text-sm transition-colors cursor-pointer ${selectedTernaId === t.id
-                        ? 'bg-[#D4AF37]/15 text-[#F3D06B] font-medium'
-                        : 'text-[#F5F5F0] hover:bg-white/10'
-                      }`}
-                  >
-                    {t.titulo}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+        {renderSelect({
+          id: 'terna',
+          label: 'Pregunta / Terna',
+          valueLabel: selectedTerna ? selectedTerna.titulo : 'Todas las preguntas',
+          currentValue: selectedTernaId,
+          onSelect: setSelectedTernaId,
+          options: [
+            { value: 'all', label: 'Todas las preguntas' },
+            ...ternas.map((t) => ({ value: t.id, label: t.titulo })),
+          ],
+        })}
       </div>
 
       {selectedFamiliar ? (
@@ -215,7 +187,7 @@ export default function AdminStats() {
               Boleta de {selectedFamiliar.nombre}
             </h3>
           </div>
-          {visibleTernas.map((terna) => {
+          {visibleTernas.map((terna, tIdx) => {
             const voto = votos.find(
               (v) =>
                 v.familiar_id === selectedFamiliar.id &&
@@ -240,9 +212,10 @@ export default function AdminStats() {
                 {nominado && (
                   <div className="w-11 h-14 shrink-0 bg-[#121215] border border-white/10 overflow-hidden">
                     {nominado.foto_url ? (
-                      <img
+                      <ThumbImage
                         src={nominado.foto_url}
                         alt={nominado.nombre}
+                        priority={tIdx < 6}
                         className="w-full h-full object-cover"
                       />
                     ) : (
@@ -315,7 +288,9 @@ export default function AdminStats() {
                         (v) => v.nominado_id === nom.id
                       ).length
                       const pct =
-                        totalTerna > 0 ? Math.round((count / totalTerna) * 100) : 0
+                        totalTerna > 0
+                          ? Math.round((count / totalTerna) * 100)
+                          : 0
 
                       return (
                         <div key={nom.id} className="space-y-1.5">
@@ -345,7 +320,7 @@ export default function AdminStats() {
           {/* Quiénes ya votaron */}
           <div className="bg-[#1B1B20] border border-white/10 p-5 sm:p-6">
             <h3 className="font-serif text-xl font-semibold text-[#F5F5F0] mb-4">
-              Familiares que ya votaron
+              Familiares que ya votaron ({votaron.length})
             </h3>
             {votaron.length === 0 ? (
               <p className="text-sm text-[#A1A1AA]">

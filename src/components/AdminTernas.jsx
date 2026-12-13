@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import CleanVideo from './CleanVideo'
+import ThumbImage, { preloadImages } from './ThumbImage'
 
 export default function AdminTernas() {
   const [ternas, setTernas] = useState([])
@@ -42,12 +43,16 @@ export default function AdminTernas() {
       .order('orden', { ascending: true })
 
     if (!error && data) {
-      setTernas(
-        data.map((t) => ({
-          ...t,
-          nominados: (t.nominados || []).sort((a, b) => a.orden - b.orden),
-        }))
-      )
+      const formatted = data.map((t) => ({
+        ...t,
+        nominados: (t.nominados || []).sort((a, b) => a.orden - b.orden),
+      }))
+      setTernas(formatted)
+      const imageUrls = formatted
+        .flatMap((t) => t.nominados)
+        .map((n) => n.foto_url)
+        .filter((u) => u && !isVideoUrl(u))
+      preloadImages(imageUrls)
     }
     setLoading(false)
   }
@@ -294,7 +299,7 @@ export default function AdminTernas() {
                 {/* Nominados existentes */}
                 {terna.nominados.length > 0 && (
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                    {terna.nominados.map((nom) => (
+                    {terna.nominados.map((nom, nomIdx) => (
                       <div
                         key={nom.id}
                         className="bg-[#121215] border border-white/10 group relative"
@@ -307,9 +312,10 @@ export default function AdminTernas() {
                                 className="w-full h-full object-cover"
                               />
                             ) : (
-                              <img
+                              <ThumbImage
                                 src={nom.foto_url}
                                 alt={nom.nombre}
+                                priority={nomIdx < 6}
                                 className="w-full h-full object-cover"
                               />
                             )

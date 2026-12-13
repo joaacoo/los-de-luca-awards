@@ -29,7 +29,13 @@ export default function CleanVideo({
   const [isLoading, setIsLoading] = useState(true)
   const [isScrubbing, setIsScrubbing] = useState(false)
   const [isVertical, setIsVertical] = useState(false)
+  const [isCloseGlowing, setIsCloseGlowing] = useState(false)
   const [progress, setProgress] = useState(0)
+
+  const triggerCloseGlow = () => {
+    setIsCloseGlowing(true)
+    setTimeout(() => setIsCloseGlowing(false), 320)
+  }
   const [scrubTime, setScrubTime] = useState(0)
 
   useEffect(() => {
@@ -169,9 +175,17 @@ export default function CleanVideo({
               >
                 <button
                   type="button"
-                  onClick={handleClose}
+                  onPointerDown={triggerCloseGlow}
+                  onClick={(e) => {
+                    triggerCloseGlow()
+                    handleClose(e)
+                  }}
                   aria-label="Cerrar video"
-                  className="absolute top-4 right-4 z-10 h-11 px-4 rounded-full bg-[#1B1B20]/85 backdrop-blur-md border border-[#D4AF37]/30 text-[#F5F5F0] text-xs font-medium tracking-[0.12em] uppercase hover:border-[#D4AF37]/60 active:scale-95 active:bg-[#D4AF37]/15 active:border-[#D4AF37]/60 transition-[transform,background-color,border-color] duration-100 ease-out inline-flex items-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+                  className={`absolute top-[max(0.75rem,env(safe-area-inset-top))] right-4 z-10 h-11 px-4 rounded-full bg-[#1B1B20]/85 backdrop-blur-md border text-[#F5F5F0] text-xs font-medium tracking-[0.12em] uppercase transition-all duration-500 ease-out inline-flex items-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
+                    isCloseGlowing
+                      ? 'border-[#F3D06B]/80 bg-[#D4AF37]/[0.14] shadow-[0_0_0_3px_rgba(212,175,55,0.22),0_0_24px_rgba(212,175,55,0.34)]'
+                      : 'border-[#D4AF37]/30 hover:border-[#D4AF37]/60'
+                  }`}
                 >
                   <X className="w-4 h-4 text-[#F3D06B]" strokeWidth={1.75} />
                   <span>Cerrar</span>
