@@ -47,7 +47,7 @@ export default function CleanVideo({
   const handleOpen = (e) => {
     if (stopPropagation) e.stopPropagation()
     setIsOpen(true)
-    setIsPlaying(false)
+    setIsPlaying(true)
     setIsLoading(true)
     setIsScrubbing(false)
     setProgress(0)
@@ -121,8 +121,10 @@ export default function CleanVideo({
     if (!video) return
 
     if (video.paused) {
+      setIsPlaying(true)
       video.play()
     } else {
+      setIsPlaying(false)
       video.pause()
     }
   }

@@ -47,7 +47,7 @@ export default function Admin() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[#121215] text-[#F5F5F0]">
+    <div className="h-[100dvh] overflow-y-auto overscroll-y-contain bg-[#121215] text-[#F5F5F0]">
       <header className="border-b border-white/10 bg-[#1B1B20]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
           <div>

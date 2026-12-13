@@ -3,7 +3,7 @@ import { CheckCircle2, Award, User } from 'lucide-react'
 
 export default function VoteSuccess({ nombre, ternas, selections }) {
   return (
-    <main className="min-h-[100dvh] bg-[#121215] text-[#F5F5F0] px-6 py-16 sm:py-24">
+    <main className="h-[100dvh] overflow-y-auto overscroll-y-contain bg-[#121215] text-[#F5F5F0] px-6 py-16 sm:py-24">
       <motion.div
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
