@@ -2,12 +2,16 @@ import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowDown, Award } from 'lucide-react'
 
-// Agregá tus fotos familiares en public/hero/ o reemplazá estas rutas por URLs
+// Agregá tus fotos familiares en public/hero/ (.jpg o .jpeg) o reemplazá estas rutas por URLs
 const HERO_IMAGES = [
   '/hero/1.jpg',
+  '/hero/1.jpeg',
   '/hero/2.jpg',
+  '/hero/2.jpeg',
   '/hero/3.jpg',
+  '/hero/3.jpeg',
   '/hero/4.jpg',
+  '/hero/4.jpeg',
 ]
 
 export default function Hero({ nombre, onScrollToFirst }) {
@@ -17,7 +21,7 @@ export default function Hero({ nombre, onScrollToFirst }) {
     if (HERO_IMAGES.length <= 1) return
     const timer = setInterval(() => {
       setCurrentImage((prev) => (prev + 1) % HERO_IMAGES.length)
-    }, 5000)
+    }, 3000)
     return () => clearInterval(timer)
   }, [])
 
@@ -33,15 +37,16 @@ export default function Hero({ nombre, onScrollToFirst }) {
             aria-hidden="true"
             onError={(e) => {
               e.currentTarget.style.display = 'none'
+              setCurrentImage((prev) => (prev + 1) % HERO_IMAGES.length)
             }}
             initial={{ opacity: 0 }}
-            animate={{ opacity: 0.45 }}
+            animate={{ opacity: 0.65 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 1.5, ease: 'easeInOut' }}
-            className="absolute inset-0 w-full h-full object-cover grayscale-[35%]"
+            transition={{ duration: 0.8, ease: 'easeInOut' }}
+            className="absolute inset-0 w-full h-full object-cover grayscale-[15%]"
           />
         </AnimatePresence>
-        <div className="absolute inset-0 bg-gradient-to-b from-[#09090B]/70 via-[#09090B]/45 to-[#09090B]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#09090B]/55 via-[#09090B]/30 to-[#09090B]/90" />
       </div>
 
       {/* Sutil línea superior decorativa */}
