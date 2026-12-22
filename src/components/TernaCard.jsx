@@ -14,7 +14,6 @@ function TernaCard({
   isNearby = true,
 }) {
   const carouselRef = useRef(null)
-  const mobilePillRef = useRef(null)
   const desktopCarouselRef = useRef(null)
   const carouselTouchStartRef = useRef(null)
   const [activeIndex, setActiveIndex] = useState(0)
@@ -41,15 +40,8 @@ function TernaCard({
     const el = carouselRef.current
     if (!el || nominados.length === 0) return
     const maxScroll = el.scrollWidth - el.clientWidth
-    const maxIndex = nominados.length - 1
-
-    if (mobilePillRef.current && maxScroll > 0 && maxIndex > 0) {
-      const ratio = Math.max(0, Math.min(1, el.scrollLeft / maxScroll))
-      mobilePillRef.current.style.transform = `translate3d(${ratio * maxIndex * 14}px, 0, 0)`
-    }
-
     if (maxScroll > 0 && el.scrollLeft >= maxScroll - 2) {
-      setActiveIndex((prev) => (prev === maxIndex ? prev : maxIndex))
+      setActiveIndex(nominados.length - 1)
       return
     }
     const center = el.scrollLeft + el.clientWidth / 2
@@ -64,8 +56,7 @@ function TernaCard({
         closestIdx = i
       }
     }
-    const nextIdx = Math.max(0, Math.min(closestIdx, maxIndex))
-    setActiveIndex((prev) => (prev === nextIdx ? prev : nextIdx))
+    setActiveIndex(Math.max(0, Math.min(closestIdx, nominados.length - 1)))
   }
 
   const scrollToCard = (index) => {
@@ -229,86 +220,54 @@ function TernaCard({
                   })}
                 </div>
 
-                {/* Controles sutiles mobile: flechas fijas + indicador dorado continuo en GPU */}
+                {/* Controles sutiles mobile: flechas + puntitos dorados */}
                 {nominados.length > 1 && (
                   <div className="flex items-center justify-center gap-4 mt-5">
-                    <motion.button
+                    <button
                       type="button"
-                      onClick={() => {
-                        if (activeIndex > 0) scrollToCard(activeIndex - 1)
-                      }}
-                      aria-disabled={activeIndex === 0}
+                      onClick={() => scrollToCard(activeIndex - 1)}
+                      disabled={activeIndex === 0}
                       aria-label="Nominado anterior"
-                      animate={{ opacity: activeIndex === 0 ? 0.25 : 1 }}
-                      transition={{
-                        type: 'spring',
-                        stiffness: 320,
-                        damping: 32,
-                        mass: 0.8,
-                      }}
-                      className={`shrink-0 p-1.5 text-[#A1A1AA] transition-colors duration-200 ${
+                      className={`shrink-0 p-1.5 text-[#A1A1AA] transition-[opacity,color] duration-300 ease-out ${
                         activeIndex === 0
-                          ? 'pointer-events-none'
-                          : 'hover:text-[#F3D06B]'
+                          ? 'opacity-25 pointer-events-none'
+                          : 'opacity-100 hover:text-[#F3D06B]'
                       }`}
                     >
                       <ChevronLeft className="w-4 h-4" />
-                    </motion.button>
+                    </button>
 
                     <div
-                      className="relative flex items-center justify-between shrink-0 h-1.5"
+                      className="flex items-center justify-center gap-2 shrink-0"
                       style={{ width: `${(nominados.length - 1) * 14 + 20}px` }}
                     >
-                      {/* Puntos base fijos (sin animar width) */}
-                      <div className="flex items-center gap-2 mx-auto">
-                        {nominados.map((nom, idx) => (
-                          <button
-                            key={nom.id}
-                            type="button"
-                            onClick={() => scrollToCard(idx)}
-                            aria-label={`Ir a ${nom.nombre}`}
-                            className="w-1.5 h-1.5 rounded-full bg-white/20 shrink-0"
-                          />
-                        ))}
-                      </div>
-                      {/* Píldora dorada sincronizada 1:1 en GPU */}
-                      <div
-                        ref={mobilePillRef}
-                        aria-hidden="true"
-                        style={{
-                          transform: `translate3d(${activeIndex * 14}px, 0, 0)`,
-                          willChange: 'transform',
-                        }}
-                        className="pointer-events-none absolute left-0 top-0 h-1.5 w-5 rounded-full bg-[#D4AF37]"
-                      />
+                      {nominados.map((nom, idx) => (
+                        <button
+                          key={nom.id}
+                          type="button"
+                          onClick={() => scrollToCard(idx)}
+                          aria-label={`Ir a ${nom.nombre}`}
+                          className={`h-1.5 rounded-full transition-all duration-200 ${idx === activeIndex
+                            ? 'w-5 bg-[#D4AF37]'
+                            : 'w-1.5 bg-white/20'
+                            }`}
+                        />
+                      ))}
                     </div>
 
-                    <motion.button
+                    <button
                       type="button"
-                      onClick={() => {
-                        if (activeIndex < nominados.length - 1) {
-                          scrollToCard(activeIndex + 1)
-                        }
-                      }}
-                      aria-disabled={activeIndex === nominados.length - 1}
+                      onClick={() => scrollToCard(activeIndex + 1)}
+                      disabled={activeIndex === nominados.length - 1}
                       aria-label="Siguiente nominado"
-                      animate={{
-                        opacity: activeIndex === nominados.length - 1 ? 0.25 : 1,
-                      }}
-                      transition={{
-                        type: 'spring',
-                        stiffness: 320,
-                        damping: 32,
-                        mass: 0.8,
-                      }}
-                      className={`shrink-0 p-1.5 text-[#A1A1AA] transition-colors duration-200 ${
+                      className={`shrink-0 p-1.5 text-[#A1A1AA] transition-[opacity,color] duration-300 ease-out ${
                         activeIndex === nominados.length - 1
-                          ? 'pointer-events-none'
-                          : 'hover:text-[#F3D06B]'
+                          ? 'opacity-25 pointer-events-none'
+                          : 'opacity-100 hover:text-[#F3D06B]'
                       }`}
                     >
                       <ChevronRight className="w-4 h-4" />
-                    </motion.button>
+                    </button>
                   </div>
                 )}
               </div>
