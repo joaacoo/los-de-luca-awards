@@ -20,8 +20,8 @@ import ConfirmModal from './ConfirmModal'
 
 function isVideoUrl(url) {
   if (!url) return false
-  const clean = url.split('?')[0].toLowerCase()
-  return ['.mp4', '.mov', '.webm', '.mkv', '.ogg'].some((ext) =>
+  const clean = url.split(/[?#]/)[0].toLowerCase()
+  return ['.mp4', '.mov', '.webm', '.mkv', '.ogg', '.m4v', '.3gp'].some((ext) =>
     clean.endsWith(ext)
   )
 }
@@ -785,11 +785,11 @@ function TernaAdminItem({
           </div>
 
           {terna.nominados.length > 0 && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            <div className="flex gap-4 overflow-x-auto pb-2 no-scrollbar snap-x snap-mandatory">
               {terna.nominados.map((nom, nomIdx) => (
                 <div
                   key={nom.id}
-                  className="bg-[#121215] border border-white/10"
+                  className="w-40 sm:w-44 shrink-0 snap-start bg-[#121215] border border-white/10"
                 >
                   <div className="aspect-[4/5] w-full overflow-hidden bg-[#1B1B20]">
                     {nom.foto_url ? (

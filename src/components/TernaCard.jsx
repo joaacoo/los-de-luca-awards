@@ -202,7 +202,7 @@ function TernaCard({
                     onClick={() => scrollToCard(activeIndex - 1)}
                     disabled={activeIndex === 0}
                     aria-label="Nominado anterior"
-                    className="p-1.5 text-[#A1A1AA] hover:text-[#F3D06B] disabled:opacity-25 transition-colors"
+                    className="p-1.5 text-[#A1A1AA] hover:text-[#F3D06B] disabled:opacity-25 transition-[color,opacity] duration-200"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -228,7 +228,7 @@ function TernaCard({
                     onClick={() => scrollToCard(activeIndex + 1)}
                     disabled={activeIndex === nominados.length - 1}
                     aria-label="Siguiente nominado"
-                    className="p-1.5 text-[#A1A1AA] hover:text-[#F3D06B] disabled:opacity-25 transition-colors"
+                    className="p-1.5 text-[#A1A1AA] hover:text-[#F3D06B] disabled:opacity-25 transition-[color,opacity] duration-200"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
