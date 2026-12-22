@@ -961,7 +961,7 @@ function AdminNomineesCarousel({ nominados }) {
       {nominados.length > 4 && hasOverflow && (
         <div
           ref={trackRef}
-          className="relative h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden"
+          className="hidden sm:block relative h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden"
         >
           <div
             ref={thumbRef}

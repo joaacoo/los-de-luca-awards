@@ -228,7 +228,11 @@ function TernaCard({
                       onClick={() => scrollToCard(activeIndex - 1)}
                       disabled={activeIndex === 0}
                       aria-label="Nominado anterior"
-                      className="shrink-0 p-1.5 text-[#A1A1AA] hover:text-[#F3D06B] disabled:opacity-25 transition-[color,opacity] duration-200"
+                      className={`shrink-0 p-1.5 text-[#A1A1AA] transition-[opacity,color] duration-300 ease-out ${
+                        activeIndex === 0
+                          ? 'opacity-25 pointer-events-none'
+                          : 'opacity-100 hover:text-[#F3D06B]'
+                      }`}
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
@@ -256,7 +260,11 @@ function TernaCard({
                       onClick={() => scrollToCard(activeIndex + 1)}
                       disabled={activeIndex === nominados.length - 1}
                       aria-label="Siguiente nominado"
-                      className="shrink-0 p-1.5 text-[#A1A1AA] hover:text-[#F3D06B] disabled:opacity-25 transition-[color,opacity] duration-200"
+                      className={`shrink-0 p-1.5 text-[#A1A1AA] transition-[opacity,color] duration-300 ease-out ${
+                        activeIndex === nominados.length - 1
+                          ? 'opacity-25 pointer-events-none'
+                          : 'opacity-100 hover:text-[#F3D06B]'
+                      }`}
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>
