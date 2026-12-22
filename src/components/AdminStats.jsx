@@ -112,14 +112,13 @@ export default function AdminStats() {
         >
           <span className="truncate">{valueLabel}</span>
           <ChevronDown
-            className={`w-4 h-4 text-[#A1A1AA] shrink-0 transition-transform duration-200 ${
-              isOpen ? 'rotate-180' : ''
-            }`}
+            className={`w-4 h-4 text-[#A1A1AA] shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''
+              }`}
           />
         </button>
 
         {isOpen && (
-          <div className="absolute left-0 right-0 -mt-px z-50 bg-[#1B1B20] border border-white/15 shadow-2xl py-1 max-h-64 overflow-y-auto">
+          <div className="absolute left-0 right-0 -mt-px z-50 bg-[#1B1B20] border border-white/15 shadow-2xl py-1 max-h-64 overflow-y-auto overscroll-y-contain">
             {options.map((opt) => (
               <button
                 key={opt.value}
@@ -128,11 +127,10 @@ export default function AdminStats() {
                   onSelect(opt.value)
                   setOpenMenu(null)
                 }}
-                className={`w-full text-left px-3.5 py-2.5 text-base sm:text-sm transition-colors cursor-pointer ${
-                  currentValue === opt.value
-                    ? 'bg-[#D4AF37]/15 text-[#F3D06B] font-medium'
-                    : 'text-[#F5F5F0] hover:bg-white/10'
-                }`}
+                className={`w-full text-left px-3.5 py-2.5 text-base sm:text-sm transition-colors cursor-pointer ${currentValue === opt.value
+                  ? 'bg-[#D4AF37]/15 text-[#F3D06B] font-medium'
+                  : 'text-[#F5F5F0] hover:bg-white/10'
+                  }`}
               >
                 {opt.label}
               </button>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { Reorder, useDragControls } from 'framer-motion'
 import {
@@ -742,11 +742,10 @@ function TernaAdminItem({
                 {terna.titulo}
               </h3>
               <span
-                className={`text-[11px] uppercase tracking-wider px-2 py-0.5 border ${
-                  terna.activa
-                    ? 'border-[#D4AF37]/50 text-[#F3D06B] bg-[#D4AF37]/10'
-                    : 'border-white/15 text-[#A1A1AA] bg-white/5'
-                }`}
+                className={`text-[11px] uppercase tracking-wider px-2 py-0.5 border ${terna.activa
+                  ? 'border-[#D4AF37]/50 text-[#F3D06B] bg-[#D4AF37]/10'
+                  : 'border-white/15 text-[#A1A1AA] bg-white/5'
+                  }`}
               >
                 {terna.activa ? 'Activa' : 'Oculta'}
               </span>
@@ -785,44 +784,199 @@ function TernaAdminItem({
           </div>
 
           {terna.nominados.length > 0 && (
-            <div className="flex gap-4 overflow-x-auto pb-2 no-scrollbar snap-x snap-mandatory">
-              {terna.nominados.map((nom, nomIdx) => (
-                <div
-                  key={nom.id}
-                  className="w-40 sm:w-44 shrink-0 snap-start bg-[#121215] border border-white/10"
-                >
-                  <div className="aspect-[4/5] w-full overflow-hidden bg-[#1B1B20]">
-                    {nom.foto_url ? (
-                      isVideoUrl(nom.foto_url) ? (
-                        <CleanVideo
-                          src={nom.foto_url}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <ThumbImage
-                          src={nom.foto_url}
-                          alt={nom.nombre}
-                          priority={nomIdx < 6}
-                          className="w-full h-full object-cover"
-                        />
-                      )
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-[#A1A1AA]/30">
-                        <User className="w-8 h-8" />
-                      </div>
-                    )}
-                  </div>
-                  <div className="p-2.5 text-center">
-                    <span className="text-xs sm:text-sm text-[#F5F5F0] truncate block">
-                      {nom.nombre}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <AdminNomineesCarousel nominados={terna.nominados} />
           )}
         </>
       )}
     </Reorder.Item>
+  )
+}
+
+function AdminNomineesCarousel({ nominados }) {
+  const scrollRef = useRef(null)
+  const trackRef = useRef(null)
+  const thumbRef = useRef(null)
+  const dragStateRef = useRef({ active: false, startX: 0, startScroll: 0 })
+  const thumbDragRef = useRef({ active: false, startX: 0, startScroll: 0 })
+  const thumbWidthPctRef = useRef(100)
+  const [hasOverflow, setHasOverflow] = useState(false)
+  const [thumbWidthPct, setThumbWidthPct] = useState(100)
+
+  const syncThumbPosition = useCallback(() => {
+    const el = scrollRef.current
+    const thumb = thumbRef.current
+    if (!el || !thumb) return
+    const widthPct = thumbWidthPctRef.current
+    const maxScroll = el.scrollWidth - el.clientWidth
+    const maxLeftPct = 100 - widthPct
+    const leftPct = maxScroll > 0 ? (el.scrollLeft / maxScroll) * maxLeftPct : 0
+    thumb.style.transform = `translate3d(${(leftPct / widthPct) * 100}%, 0, 0)`
+  }, [])
+
+  const updateIndicators = useCallback(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const overflow = el.scrollWidth > el.clientWidth + 2
+    setHasOverflow(overflow)
+    if (!overflow) {
+      thumbWidthPctRef.current = 100
+      setThumbWidthPct(100)
+      return
+    }
+    const widthPct = Math.max(15, (el.clientWidth / el.scrollWidth) * 100)
+    thumbWidthPctRef.current = widthPct
+    setThumbWidthPct(widthPct)
+    syncThumbPosition()
+  }, [syncThumbPosition])
+
+  useEffect(() => {
+    updateIndicators()
+    const el = scrollRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(updateIndicators)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [updateIndicators, nominados.length])
+
+  const handlePointerDown = (e) => {
+    if (e.pointerType !== 'mouse') return
+    const el = scrollRef.current
+    if (!el) return
+    dragStateRef.current = {
+      active: true,
+      startX: e.clientX,
+      startScroll: el.scrollLeft,
+    }
+    el.style.scrollSnapType = 'none'
+    el.setPointerCapture(e.pointerId)
+  }
+
+  const handlePointerMove = (e) => {
+    if (!dragStateRef.current.active || e.pointerType !== 'mouse') return
+    const el = scrollRef.current
+    if (!el) return
+    const dx = e.clientX - dragStateRef.current.startX
+    el.scrollLeft = dragStateRef.current.startScroll - dx
+    syncThumbPosition()
+  }
+
+  const handlePointerUp = (e) => {
+    if (e.pointerType !== 'mouse') return
+    dragStateRef.current.active = false
+    if (scrollRef.current) {
+      scrollRef.current.style.scrollSnapType = ''
+    }
+  }
+
+  const handleThumbPointerDown = (e) => {
+    e.stopPropagation()
+    const el = scrollRef.current
+    if (!el) return
+    thumbDragRef.current = {
+      active: true,
+      startX: e.clientX,
+      startScroll: el.scrollLeft,
+    }
+    el.style.scrollSnapType = 'none'
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+
+  const handleThumbPointerMove = (e) => {
+    if (!thumbDragRef.current.active) return
+    e.stopPropagation()
+    const el = scrollRef.current
+    const track = trackRef.current
+    if (!el || !track) return
+    const trackWidth = track.clientWidth
+    const maxThumbPx = trackWidth * (1 - thumbWidthPctRef.current / 100)
+    const maxScroll = el.scrollWidth - el.clientWidth
+    if (maxThumbPx <= 0 || maxScroll <= 0) return
+    const dx = e.clientX - thumbDragRef.current.startX
+    const nextScroll = Math.max(
+      0,
+      Math.min(
+        maxScroll,
+        thumbDragRef.current.startScroll + (dx / maxThumbPx) * maxScroll
+      )
+    )
+    el.scrollLeft = nextScroll
+    syncThumbPosition()
+  }
+
+  const handleThumbPointerUp = (e) => {
+    if (!thumbDragRef.current.active) return
+    e.stopPropagation()
+    thumbDragRef.current.active = false
+    if (scrollRef.current) {
+      scrollRef.current.style.scrollSnapType = ''
+    }
+  }
+
+  return (
+    <div className="space-y-2.5">
+      <div
+        ref={scrollRef}
+        onScroll={syncThumbPosition}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-proximity select-none cursor-grab active:cursor-grabbing"
+      >
+        {nominados.map((nom, nomIdx) => (
+          <div
+            key={nom.id}
+            className="w-[calc((100%-48px)/4)] min-w-[140px] shrink-0 snap-start bg-[#121215] border border-white/10"
+          >
+            <div className="aspect-[4/5] w-full overflow-hidden bg-[#1B1B20]">
+              {nom.foto_url ? (
+                isVideoUrl(nom.foto_url) ? (
+                  <CleanVideo
+                    src={nom.foto_url}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <ThumbImage
+                    src={nom.foto_url}
+                    alt={nom.nombre}
+                    priority={nomIdx < 6}
+                    className="w-full h-full object-cover pointer-events-none"
+                  />
+                )
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-[#A1A1AA]/30">
+                  <User className="w-8 h-8" />
+                </div>
+              )}
+            </div>
+            <div className="p-2.5 text-center">
+              <span className="text-xs sm:text-sm text-[#F5F5F0] truncate block">
+                {nom.nombre}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {nominados.length > 4 && hasOverflow && (
+        <div
+          ref={trackRef}
+          className="relative h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden"
+        >
+          <div
+            ref={thumbRef}
+            onPointerDown={handleThumbPointerDown}
+            onPointerMove={handleThumbPointerMove}
+            onPointerUp={handleThumbPointerUp}
+            onPointerCancel={handleThumbPointerUp}
+            style={{
+              width: `${thumbWidthPct}%`,
+              willChange: 'transform',
+            }}
+            className="h-full rounded-full bg-[#D4AF37]/70 hover:bg-[#F3D06B] active:bg-[#F3D06B] cursor-grab active:cursor-grabbing touch-none transition-colors duration-150"
+          />
+        </div>
+      )}
+    </div>
   )
 }
