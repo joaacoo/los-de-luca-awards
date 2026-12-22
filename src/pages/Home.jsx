@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react'
+import { useCallback, useEffect, useState, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Loader2, Send, AlertCircle } from 'lucide-react'
@@ -137,7 +137,7 @@ export default function Home() {
     }
   }, [token])
 
-  const handleSelect = (ternaId, nominadoId) => {
+  const handleSelect = useCallback((ternaId, nominadoId) => {
     setSelections((prev) => {
       const next = { ...prev, [ternaId]: nominadoId }
       if (token && typeof window !== 'undefined') {
@@ -146,7 +146,7 @@ export default function Home() {
       return next
     })
     setErrorMsg('')
-  }
+  }, [token])
 
   const totalSections = 1 + ternas.length
 
@@ -407,6 +407,7 @@ export default function Home() {
         ) : (
           ternas.map((terna, index) => {
             const isLast = index === ternas.length - 1
+            const isNearby = Math.abs(index + 1 - currentSectionIndex) <= 1
             return (
               <TernaCard
                 key={terna.id}
@@ -415,6 +416,7 @@ export default function Home() {
                 selectedNominadoId={selections[terna.id]}
                 onSelect={handleSelect}
                 hasNext={!isLast}
+                isNearby={isNearby}
                 onNext={() => goToSection(index + 2)}
                 footerContent={
                   isLast ? (

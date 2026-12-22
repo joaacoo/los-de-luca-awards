@@ -23,7 +23,7 @@ export default function ThumbImage({
       <img
         src={src}
         alt={alt}
-        loading="eager"
+        loading={priority ? 'eager' : 'lazy'}
         decoding="async"
         fetchPriority={priority ? 'high' : 'auto'}
         onLoad={() => setLoaded(true)}

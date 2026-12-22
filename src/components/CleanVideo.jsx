@@ -20,6 +20,7 @@ export default function CleanVideo({
   className = 'w-full h-full object-cover',
   stopPropagation = false,
   compact = false,
+  preload = 'metadata',
 }) {
   const modalVideoRef = useRef(null)
   const previewVideoRef = useRef(null)
@@ -142,7 +143,7 @@ export default function CleanVideo({
         <video
           src={withFirstFrame(src)}
           playsInline
-          preload="metadata"
+          preload={preload}
           muted
           className={className}
         />

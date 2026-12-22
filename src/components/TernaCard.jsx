@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react'
+import { memo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Check, ChevronDown, ChevronLeft, ChevronRight, User } from 'lucide-react'
 import CleanVideo from './CleanVideo'
 
-export default function TernaCard({
+function TernaCard({
   terna,
   ternaNumber,
   selectedNominadoId,
@@ -11,6 +11,7 @@ export default function TernaCard({
   onNext,
   hasNext,
   footerContent,
+  isNearby = true,
 }) {
   const carouselRef = useRef(null)
   const carouselTouchStartRef = useRef(null)
@@ -26,26 +27,46 @@ export default function TernaCard({
 
   const isVideoUrl = (url) => {
     if (!url) return false
-    const clean = url.split('?')[0].toLowerCase()
-    return ['.mp4', '.mov', '.webm', '.mkv', '.ogg'].some((ext) =>
-      clean.endsWith(ext)
+    const clean = url.split(/[?#]/)[0].toLowerCase()
+    return ['.mp4', '.mov', '.webm', '.mkv', '.ogg', '.m4v', '.3gp'].some(
+      (ext) => clean.endsWith(ext)
     )
   }
 
   const handleScroll = () => {
     const el = carouselRef.current
     if (!el || nominados.length === 0) return
-    const cardWidth = el.clientWidth * 0.78
-    const idx = Math.round(el.scrollLeft / cardWidth)
-    setActiveIndex(Math.max(0, Math.min(idx, nominados.length - 1)))
+    const maxScroll = el.scrollWidth - el.clientWidth
+    if (maxScroll > 0 && el.scrollLeft >= maxScroll - 2) {
+      setActiveIndex(nominados.length - 1)
+      return
+    }
+    const center = el.scrollLeft + el.clientWidth / 2
+    let closestIdx = 0
+    let closestDist = Infinity
+    for (let i = 0; i < el.children.length; i++) {
+      const child = el.children[i]
+      const childCenter = child.offsetLeft + child.offsetWidth / 2
+      const dist = Math.abs(childCenter - center)
+      if (dist < closestDist) {
+        closestDist = dist
+        closestIdx = i
+      }
+    }
+    setActiveIndex(Math.max(0, Math.min(closestIdx, nominados.length - 1)))
   }
 
   const scrollToCard = (index) => {
     const el = carouselRef.current
     if (!el) return
     const clamped = Math.max(0, Math.min(index, nominados.length - 1))
-    const cardWidth = el.clientWidth * 0.78
-    el.scrollTo({ left: clamped * cardWidth, behavior: 'smooth' })
+    const child = el.children[clamped]
+    if (child) {
+      const targetLeft =
+        child.offsetLeft + child.offsetWidth / 2 - el.clientWidth / 2
+      el.scrollTo({ left: targetLeft, behavior: 'smooth' })
+    }
+    setActiveIndex(clamped)
   }
 
   return (
@@ -137,13 +158,15 @@ export default function TernaCard({
                             <CleanVideo
                               src={nom.foto_url}
                               stopPropagation
+                              preload={isNearby ? 'metadata' : 'none'}
                               className="w-full h-full object-cover"
                             />
                           ) : (
                             <img
                               src={nom.foto_url}
                               alt={nom.nombre}
-                              loading="lazy"
+                              loading={isNearby ? 'eager' : 'lazy'}
+                              decoding="async"
                               className="w-full h-full object-cover"
                             />
                           )
@@ -250,13 +273,15 @@ export default function TernaCard({
                         <CleanVideo
                           src={nom.foto_url}
                           stopPropagation
+                          preload={isNearby ? 'metadata' : 'none'}
                           className="w-full h-full object-cover"
                         />
                       ) : (
                         <img
                           src={nom.foto_url}
                           alt={nom.nombre}
-                          loading="lazy"
+                          loading={isNearby ? 'eager' : 'lazy'}
+                          decoding="async"
                           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                         />
                       )
@@ -314,3 +339,5 @@ export default function TernaCard({
     </section>
   )
 }
+
+export default memo(TernaCard)

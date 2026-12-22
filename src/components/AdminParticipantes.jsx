@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import ThumbImage, { preloadImages } from './ThumbImage'
+import ThumbImage from './ThumbImage'
 import ConfirmModal from './ConfirmModal'
 
 export default function AdminParticipantes() {
@@ -31,12 +31,11 @@ export default function AdminParticipantes() {
   const fetchParticipantes = async () => {
     const { data, error } = await supabase
       .from('participantes')
-      .select('id, nombre, foto_url, created_at')
+      .select('id, nombre, foto_url')
       .order('nombre', { ascending: true })
 
     if (!error && data) {
       setParticipantes(data)
-      preloadImages(data.map((p) => p.foto_url))
     }
     setLoading(false)
   }
@@ -67,17 +66,23 @@ export default function AdminParticipantes() {
     setSaving(true)
 
     const fotoUrl = await uploadFoto(file)
-    const { error } = await supabase.from('participantes').insert({
-      nombre: nombre.trim(),
-      foto_url: fotoUrl,
-    })
+    const { data: inserted, error } = await supabase
+      .from('participantes')
+      .insert({
+        nombre: nombre.trim(),
+        foto_url: fotoUrl,
+      })
+      .select('id, nombre, foto_url')
+      .single()
 
-    if (!error) {
+    if (!error && inserted) {
       if (previewUrl) URL.revokeObjectURL(previewUrl)
       setNombre('')
       setFile(null)
       setPreviewUrl(null)
-      await fetchParticipantes()
+      setParticipantes((prev) =>
+        [...prev, inserted].sort((a, b) => a.nombre.localeCompare(b.nombre))
+      )
     }
     setSaving(false)
   }
@@ -99,17 +104,29 @@ export default function AdminParticipantes() {
       if (uploaded) fotoUrl = uploaded
     }
 
-    await supabase
+    const nextNombre = editNombre.trim()
+    const { error } = await supabase
       .from('participantes')
-      .update({ nombre: editNombre.trim(), foto_url: fotoUrl })
+      .update({ nombre: nextNombre, foto_url: fotoUrl })
       .eq('id', p.id)
+
+    if (!error) {
+      setParticipantes((prev) =>
+        prev
+          .map((item) =>
+            item.id === p.id
+              ? { ...item, nombre: nextNombre, foto_url: fotoUrl }
+              : item
+          )
+          .sort((a, b) => a.nombre.localeCompare(b.nombre))
+      )
+    }
 
     if (editPreviewUrl) URL.revokeObjectURL(editPreviewUrl)
     setEditingId(null)
     setEditFile(null)
     setEditPreviewUrl(null)
     setUpdating(false)
-    await fetchParticipantes()
   }
 
   const handleDelete = async (p) => {
@@ -118,9 +135,15 @@ export default function AdminParticipantes() {
 
   const confirmDeleteParticipante = async () => {
     if (!confirmDelete) return
-    await supabase.from('participantes').delete().eq('id', confirmDelete.id)
+    const targetId = confirmDelete.id
+    const { error } = await supabase
+      .from('participantes')
+      .delete()
+      .eq('id', targetId)
+    if (!error) {
+      setParticipantes((prev) => prev.filter((item) => item.id !== targetId))
+    }
     setConfirmDelete(null)
-    await fetchParticipantes()
   }
 
   if (loading) {
