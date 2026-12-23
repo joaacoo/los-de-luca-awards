@@ -2,16 +2,17 @@ import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowDown, Award } from 'lucide-react'
 
-// Agregá tus fotos familiares en public/hero/ (.jpg o .jpeg) o reemplazá estas rutas por URLs
+// Fotos familiares en public/hero/
 const HERO_IMAGES = [
   '/hero/1.jpg',
-  '/hero/1.jpeg',
-  '/hero/2.jpg',
   '/hero/2.jpeg',
-  '/hero/3.jpg',
   '/hero/3.jpeg',
-  '/hero/4.jpg',
   '/hero/4.jpeg',
+  '/hero/5.jpeg',
+  '/hero/6.jpeg',
+  '/hero/7.jpeg',
+  '/hero/8.jpeg',
+  '/hero/9.jpeg',
 ]
 
 export default function Hero({ nombre, onScrollToFirst }) {
